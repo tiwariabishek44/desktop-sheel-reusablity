@@ -1,0 +1,178 @@
+{
+  "code": "dentmitra-clinical-starter-v2",
+  "label": "DentMitra clinical starter pack",
+  "version": "v2",
+  "protocols": [
+    {
+      "code": "root-canal-crown",
+      "name": "Root Canal + Crown",
+      "category": "Endodontics",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": true,
+      "usesMobilityGrade": false,
+      "stages": ["Consultation", "IOPAR", "RCT cleaning and shaping", "RCT cleaning and shaping", "obturation", "post core", "tooth prep and impression", "crown fitting", "GP removal"]
+    },
+    {
+      "code": "surgical-wisdom-extraction",
+      "name": "Surgical Wisdom Extraction",
+      "category": "Surgery",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Consultation", "surgical extraction normal", "suture removal", "IOPAR X-ray", "surgical extraction difficult"]
+    },
+    {
+      "code": "orthodontics-braces",
+      "name": "Orthodontics (Braces)",
+      "category": "Orthodontics",
+      "toothScope": "arch",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Records + bracket bonding", "monthly adjustment", "monthly adjustment", "debond + retainer", "consultation"]
+    },
+    {
+      "code": "complete-denture",
+      "name": "Complete Denture",
+      "category": "Prosthodontics",
+      "toothScope": "arch",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Primary impressions", "bite registration", "try-in", "denture fit", "1-week review", "consultation", "secondary impression"]
+    },
+    {
+      "code": "scaling-polish",
+      "name": "Scaling & Polish",
+      "category": "Preventive",
+      "toothScope": "full_mouth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Gross scaling", "deep scaling", "polishing", "consultation"]
+    },
+    {
+      "code": "composite-filling",
+      "name": "Composite Filling",
+      "category": "Restorative",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Composite restoration small", "composite restoration deep", "pulp capping with MTA", "anterior build-up", "GIC restoration", "SDF", "composite with base liner", "consultation", "IOPAR"]
+    },
+    {
+      "code": "crown-bridges",
+      "name": "Crown & Bridges",
+      "category": "Prosthodontics",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Zirconia", "metal ceramic (PFM)", "metal", "recementation", "crown removal"]
+    },
+    {
+      "code": "pedo-dontics",
+      "name": "Pedo-dontics",
+      "category": "Paediatric Dentistry",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": true,
+      "usesMobilityGrade": false,
+      "stages": ["Pulpectomy opening", "cleaning/shaping", "obturation & filling", "consultation", "IOPAR", "baby-tooth crown"]
+    },
+    {
+      "code": "extraction",
+      "name": "Extraction",
+      "category": "Surgery",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": true,
+      "stages": ["Grade 3 mobile", "normal extraction", "root stumps", "baby tooth with LA", "baby tooth without LA", "difficult extraction"]
+    },
+    {
+      "code": "rpd",
+      "name": "RPD",
+      "category": "Prosthodontics",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Impression", "consultation", "acrylic base plate + 1 tooth", "each tooth for acrylic", "flexible base plate + 1 tooth", "each tooth for flexible"]
+    },
+    {
+      "code": "others",
+      "name": "Others",
+      "category": "General",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Diamond", "fluoride", "night guard", "retainer"]
+    },
+    {
+      "code": "diamond",
+      "name": "diamond",
+      "category": "General",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Consultation", "diamond"]
+    },
+    {
+      "code": "simple-extraction",
+      "name": "Simple Extraction",
+      "category": "Surgery",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Simple extraction", "healing review"]
+    },
+    {
+      "code": "single-implant",
+      "name": "Single Implant",
+      "category": "Implants",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Consultation & CBCT", "implant placement (surgical)", "osseointegration healing review", "abutment + crown"]
+    },
+    {
+      "code": "mobility",
+      "name": "Mobility",
+      "category": "Periodontics",
+      "toothScope": "tooth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": true,
+      "stages": ["Scaling and root planing", "splinting", "extraction"]
+    },
+    {
+      "code": "fluoride-gel",
+      "name": "Fluoride Gel",
+      "category": "Preventive",
+      "toothScope": "full_mouth",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Fluoride gel application"]
+    },
+    {
+      "code": "retainers",
+      "name": "Retainers",
+      "category": "Orthodontics",
+      "toothScope": "arch",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Retainer delivery"]
+    },
+    {
+      "code": "night-guard",
+      "name": "Night Guard",
+      "category": "Prosthodontics",
+      "toothScope": "arch",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Night-guard delivery"]
+    },
+    {
+      "code": "sports-guard",
+      "name": "Sports Guard",
+      "category": "Prosthodontics",
+      "toothScope": "arch",
+      "recordsCanalMeasurements": false,
+      "usesMobilityGrade": false,
+      "stages": ["Sports-guard delivery"]
+    }
+  ]
+}

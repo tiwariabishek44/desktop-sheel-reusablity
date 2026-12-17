@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dentmitra-api-local-development",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-25",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "CONTROL_DB",
+      "database_name": "dentmitra-control-local-development",
+      "database_id": "55ac8b32-9c22-46c5-ab05-45988adff79f",
+      "migrations_dir": "migrations/control"
+    },
+    {
+      "binding": "CLINIC_DEADBEEFDEADBEEF",
+      "database_name": "dentmitra-local-development-clinic",
+      "database_id": "00000000-0000-4000-8000-000000000001",
+      "migrations_dir": "migrations/clinic"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "PRIVATE_BUCKET", "bucket_name": "dentmitra-private-local-development" }
+  ],
+  "vars": {
+    "APP_ENV": "development",
+    "FIREBASE_PROJECT_ID": "dental-managemetn-staging",
+    "FIREBASE_WEB_API_KEY": "AIzaSyDA9f3oRA07zV4YdtF7P7ZUVY6iScEku1c",
+    "ALLOWED_ORIGINS": "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3004,http://127.0.0.1:3004,http://localhost:3100,http://127.0.0.1:3100,http://localhost:3101,http://127.0.0.1:3101"
+  }
+}

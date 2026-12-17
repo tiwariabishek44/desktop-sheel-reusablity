@@ -1,0 +1,63 @@
+name: Deploy Sajilo Dental production platform
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: Type DEPLOY-PLATFORM-PRODUCTION to migrate Control D1 and deploy the Worker
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sajilo-dental-production-worker-binding-manifest
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ inputs.confirm_production == 'DEPLOY-PLATFORM-PRODUCTION' }}
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_WORKER_NAME: ${{ vars.CLOUDFLARE_WORKER_NAME }}
+      CONTROL_D1_DATABASE_ID: ${{ vars.CONTROL_D1_DATABASE_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_PROVISIONER_API_TOKEN: ${{ secrets.CLOUDFLARE_PROVISIONER_API_TOKEN }}
+      WRANGLER_CONFIG: wrangler.production.jsonc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Verify immutable production destination
+        shell: bash
+        run: |
+          test "$CLOUDFLARE_ACCOUNT_ID" = "03453ad990acaaa56336e5851e24f490"
+          test "$CLOUDFLARE_WORKER_NAME" = "sajilo-dental-production"
+          test "$CONTROL_D1_DATABASE_ID" = "ea1fe4aa-5012-492c-859a-1eb7c68b186a"
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_PROVISIONER_API_TOKEN"
+      - name: Install and verify platform
+        working-directory: apps/platform-worker
+        run: |
+          npm ci
+          npm run check
+          npm test
+      - name: Apply additive production Control D1 migrations
+        working-directory: apps/platform-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROVISIONER_API_TOKEN }}
+        run: npm run db:migrate:production
+      - name: Upgrade every active production Clinic D1 schema
+        working-directory: apps/platform-worker
+        run: npm run db:upgrade:active-clinics
+      - name: Deploy the production Worker and complete binding manifest
+        working-directory: apps/platform-worker
+        run: npm run deploy:production

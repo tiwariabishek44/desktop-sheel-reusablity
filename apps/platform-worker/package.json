@@ -1,0 +1,32 @@
+{
+  "name": "@dentmitra/platform-worker",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "node operations/deploy-worker-bindings.mjs",
+    "deploy:production": "WRANGLER_CONFIG=wrangler.production.jsonc node operations/deploy-worker-bindings.mjs",
+    "dev:local": "wrangler dev --config wrangler.local.jsonc --local --port 8787 --persist-to .wrangler/local",
+    "dev:staging": "wrangler dev --remote --port 8788 --var APP_ENV:cloudfare-staging",
+    "db:migrate:local": "wrangler d1 migrations apply CONTROL_DB --local --persist-to .wrangler/local",
+    "db:migrate:staging": "wrangler d1 migrations apply CONTROL_DB --remote",
+    "db:migrate:production": "wrangler d1 migrations apply CONTROL_DB --remote --config wrangler.production.jsonc",
+    "db:upgrade:clinic": "node operations/upgrade-clinic-schema.mjs",
+    "db:upgrade:active-clinics": "node operations/upgrade-and-seed-clinics.mjs --schema-only",
+    "db:seed:clinic-protocols": "node operations/seed-clinic-starter-protocols.mjs",
+    "patients:import": "node operations/patient-migration-importer.mjs",
+    "patients:configure-namo-production-prefix": "node operations/configure-namo-production-prefix.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1149.0",
+    "firebase-admin": "14.5.0",
+    "jose": "5.10.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20260925.1",
+    "typescript": "5.9.3",
+    "vitest": "5.0.3",
+    "wrangler": "4.140.0"
+  }
+}

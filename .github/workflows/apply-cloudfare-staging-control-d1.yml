@@ -1,0 +1,37 @@
+name: Apply Cloudfare staging Control D1 migrations
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging:
+        description: Type APPLY-STAGING to apply the approved Control D1 migrations
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    if: ${{ inputs.confirm_staging == 'APPLY-STAGING' }}
+    runs-on: ubuntu-latest
+    environment: cloudfare-staging
+    env:
+      CLOUDFLARE_ACCOUNT_ID: "03453ad990acaaa56336e5851e24f490"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROVISIONER_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install Worker dependencies
+        working-directory: apps/platform-worker
+        run: npm ci
+      - name: Verify Worker source
+        working-directory: apps/platform-worker
+        run: npm run check
+      - name: Apply approved Control D1 migrations
+        working-directory: apps/platform-worker
+        run: npm exec wrangler -- d1 migrations apply CONTROL_DB --remote

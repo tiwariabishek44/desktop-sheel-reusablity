@@ -1,0 +1,47 @@
+name: Deploy Cloudfare staging Dental SaaS frontend
+
+on:
+  # UI is intentionally released only after a local staging-flavour check
+  # against the deployed Worker. Trigger this workflow deliberately at that
+  # release gate; normal backend pushes must not publish the clinic UI.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy Firebase Hosting
+    runs-on: ubuntu-latest
+    environment: cloudfare-staging
+    env:
+      FIREBASE_PROJECT_ID: ${{ vars.CLOUDFLARE_STAGING_FIREBASE_PROJECT_ID || 'dental-managemetn-staging' }}
+      FIREBASE_SITE_ID: ${{ vars.CLOUDFLARE_STAGING_FIREBASE_SITE_ID || 'cloudfare-dental-saas-staging' }}
+      FIREBASE_DEPLOY_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Prepare Firebase deployment credential
+        run: |
+          credential_path="$RUNNER_TEMP/firebase-service-account.json"
+          printf '%s' "$FIREBASE_DEPLOY_SERVICE_ACCOUNT" > "$credential_path"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$credential_path" >> "$GITHUB_ENV"
+
+      - name: Build the Cloudfare-staging Dental SaaS frontend
+        run: |
+          npm ci
+          npm run build:staging
+
+      - name: Deploy the Cloudfare-staging Dental SaaS frontend
+        run: >
+          npx --yes firebase-tools@latest deploy
+          --config apps/clinic-web/firebase.json
+          --only "hosting:${FIREBASE_SITE_ID}"
+          --project "$FIREBASE_PROJECT_ID"
+          --non-interactive

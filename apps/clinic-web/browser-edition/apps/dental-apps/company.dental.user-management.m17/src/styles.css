@@ -1,0 +1,127 @@
+@import "./shared/clinic.css";
+
+.userManagementApp {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 16px;
+  overflow: auto;
+  padding: clamp(18px, 2.2vw, 30px);
+  color: var(--ink-1);
+  background: #f7f9fc;
+}
+
+.userManagementStatus {
+  display: grid;
+  min-height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.userManagementStatus svg { color: #087ea4; }
+.userManagementStatus p { max-width: 42ch; }
+
+.umHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.umHeading { display: grid; gap: 4px; }
+.umEyebrow { color: #087ea4; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.umHeading h1 { display: flex; align-items: center; gap: 9px; margin: 0; color: #10203b; font-size: 22px; letter-spacing: -.025em; }
+.umHeading h1 svg { color: #087ea4; }
+.umHeading > p:last-child { color: var(--ink-3); font-size: 14px; }
+
+.umPrimary,
+.umSecondary,
+.umAction,
+.umRefresh,
+.umTextButton {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.umPrimary { padding: 0 12px; border-color: #087ea4; color: #fff; background: #087ea4; }
+.umPrimary:hover:not(:disabled) { border-color: #036b8e; background: #036b8e; }
+.umSecondary { padding: 0 12px; border-color: var(--line-strong); color: var(--ink-2); background: #fff; }
+.umAction { min-height: 28px; padding: 0 7px; border-color: #d6e0e9; color: #334155; background: #fff; font-size: 12px; }
+.umAction:hover:not(:disabled), .umSecondary:hover:not(:disabled) { border-color: #91a7b8; background: #f7fafc; }
+.umRefresh { width: 34px; padding: 0; border-color: #d6e0e9; color: #475569; background: #fff; }
+.umTextButton { min-height: 28px; padding: 0 6px; color: #087ea4; background: transparent; }
+.umTextButton:hover:not(:disabled) { background: #eff8fb; }
+.umPrimary:disabled, .umSecondary:disabled, .umAction:disabled, .umRefresh:disabled, .umTextButton:disabled { cursor: not-allowed; opacity: .56; }
+
+.umPanel { min-width: 0; overflow: hidden; border: 1px solid #d4e0e8; border-radius: 7px; background: #fff; box-shadow: 0 8px 22px rgb(15 23 42 / 4%); }
+.umToolbar { display: flex; min-height: 56px; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #dbe5ec; background: #f8fafc; }
+.umSearch { position: relative; display: flex; flex: 1 1 300px; min-width: 150px; align-items: center; }
+.umSearch svg { position: absolute; left: 10px; color: #64748b; pointer-events: none; }
+.umSearch input { width: 100%; height: 36px; padding: 0 10px 0 34px; border: 1px solid #c7d7e5; border-radius: 5px; color: #10203b; background: #fff; font: inherit; font-size: 14px; }
+.umCount { color: #52667a; font-size: 13px; white-space: nowrap; }
+.umTableWrap { width: 100%; overflow: auto; }
+.umTable { width: 100%; border-collapse: collapse; text-align: left; }
+.umTable th { height: 44px; padding: 0 12px; border-bottom: 1px solid #dbe5ec; color: var(--ink-2); background: #fbfcfe; font-size: var(--fs-13); font-weight: var(--fw-bold); white-space: nowrap; }
+.umTable td { height: 60px; padding: 9px 12px; border-bottom: 1px solid #e5ebf1; color: var(--ink-1); font-size: var(--fs-14); line-height: 1.45; vertical-align: middle; }
+.umTable tbody tr:hover td { background: #f8fafc; }
+.umTable tbody tr:last-child td { border-bottom: 0; }
+.umName { display: flex; min-width: 150px; align-items: center; gap: 9px; }
+.umName strong { overflow: hidden; color: #0f172a; font-size: var(--fs-14); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.umAvatar { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border: 1px solid #b9deeb; border-radius: 50%; color: #087ea4; background: #e6f6fb; font-size: 12px; font-weight: 600; }
+.umEmail { display: flex; min-width: 190px; align-items: center; gap: 5px; color: var(--ink-1); }
+.umEmailText { min-width: 0; overflow-wrap: anywhere; }
+.umCopyEmail { display: inline-grid; width: 27px; height: 27px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 5px; color: #475569; background: transparent; cursor: pointer; }
+.umCopyEmail:hover { color: #075985; background: #e0f2fe; }
+.umRole, .umStatus, .umIdentity { display: inline-flex; min-height: 24px; align-items: center; padding: 0 8px; border: 1px solid; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: capitalize; white-space: nowrap; }
+.umRole { border-color: #d7e5f1; color: #35506b; background: #f2f7fb; }
+.umRole-admin { border-color: #bae6fd; color: #075985; background: #f0f9ff; }
+.umStatus-enabled { border-color: #bbdfc8; color: #1c6b3d; background: #effaf2; }
+.umStatus-disabled { border-color: #e5d4d4; color: #8c4545; background: #fff6f5; }
+.umIdentity-linked { border-color: #d7e5f1; color: #52667a; background: #f8fafc; }
+.umIdentity-pending { border-color: #efd8ad; color: #855d20; background: #fff9ed; }
+.umActions { display: flex; min-width: 240px; align-items: center; justify-content: flex-end; gap: 5px; }
+.umActionsHeading { text-align: right; }
+.umProtected { color: #758599; font-size: 12px; }
+.umEmpty, .umLoading { height: 86px; color: #64748b !important; text-align: center; }
+.umLoading { display: grid; place-items: center; }
+.umAlert, .umNotice { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 12px; padding: 9px 11px; border: 1px solid #e4caca; border-radius: 5px; color: #873b3b; background: #fff7f6; font-size: 13px; }
+.umNotice { border-color: #c9e4d2; color: #24673e; background: #f3fbf5; }
+.umSrOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; }
+
+.umForm { display: grid; gap: 12px; }
+.umForm label { display: grid; gap: 5px; color: #334155; font-size: 13px; font-weight: 600; }
+.umForm input, .umForm select { width: 100%; min-height: 36px; padding: 6px 9px; border: 1px solid #b8c5d4; border-radius: 5px; color: #10203b; background: #fff; font: inherit; font-size: 14px; font-weight: 400; }
+.umLoginField { display: flex; min-width: 0; align-items: stretch; }
+.umLoginField input { min-width: 0; border-radius: 5px 0 0 5px; }
+.umLoginField > span { display: flex; flex: 0 0 auto; align-items: center; padding: 0 9px; border: 1px solid #b8c5d4; border-left: 0; border-radius: 0 5px 5px 0; color: #52667a; background: #f8fafc; font-size: 13px; font-weight: 400; }
+.umForm small { color: #64748b; font-size: 12px; font-weight: 400; }
+.umForm .umAlert { margin: 0; }
+.umFormActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+@media (max-width: 800px) {
+  .userManagementApp { padding: 16px; }
+  .umTable { min-width: 800px; }
+}
+
+@media (max-width: 520px) {
+  .umHeader { align-items: stretch; flex-direction: column; }
+  .umHeader > .umPrimary { align-self: flex-start; }
+  .umToolbar { flex-wrap: wrap; }
+  .umSearch { flex-basis: 100%; }
+  .umCount { flex: 1; }
+}

@@ -1,0 +1,24 @@
+
+ RUN  v5.0.3 /home/master-x/Desktop/fewa_demo/dental-os-m07-backend/apps/platform-worker
+
+ ❯ operations/dental-os/conditional-publisher.test.mjs (5 tests | 1 failed) 33ms
+   × signed update policy uses independent CAS and sequence guard before catalogue 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  operations/dental-os/conditional-publisher.test.mjs > signed update policy uses independent CAS and sequence guard before catalogue
+AssertionError: Missing expected rejection.
+ ❯ operations/dental-os/conditional-publisher.test.mjs:8:296
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 47 passed (48)
+      Tests  1 failed | 418 passed (419)
+   Start at  10:57:50
+   Duration  13.46s (tests 61%, transform 18%, import 18%, worker 3%)
+
+    Isolate  48 workers spawned · ~128ms startup each (spawn + environment, per file)
+             at least ~6.02s faster with isolate: false — reuses workers across files instead of one per file
+

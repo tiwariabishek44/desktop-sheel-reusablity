@@ -1,0 +1,117 @@
+name: Back up active production tenant fleet
+
+on:
+  workflow_dispatch:
+    inputs:
+      tenant_id:
+        description: Optional active tenant UUID for an independent retry; leave empty for all active production tenants
+        required: false
+        type: string
+      confirm_production_action:
+        description: Type BACKUP-ACTIVE-TENANTS-PRODUCTION
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: ${{ inputs.confirm_production_action == 'BACKUP-ACTIVE-TENANTS-PRODUCTION' }}
+    runs-on: ubuntu-latest
+    environment: production
+    outputs:
+      tenants: ${{ steps.tenants.outputs.tenants }}
+      count: ${{ steps.tenants.outputs.count }}
+    env:
+      BACKUP_ENVIRONMENT: production
+      BACKUP_FLEET_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      BACKUP_REQUESTED_TENANT_ID: ${{ inputs.tenant_id }}
+      CLOUDFLARE_ACCOUNT_ID: "03453ad990acaaa56336e5851e24f490"
+      CONTROL_D1_DATABASE_ID: "ea1fe4aa-5012-492c-859a-1eb7c68b186a"
+      BACKUP_D1_API_TOKEN: ${{ secrets.BACKUP_D1_API_TOKEN }}
+      BACKUP_SOURCE_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_SOURCE_R2_ACCESS_KEY_ID }}
+      BACKUP_SOURCE_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SOURCE_R2_SECRET_ACCESS_KEY }}
+      BACKUP_DESTINATION_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_DESTINATION_R2_ACCESS_KEY_ID }}
+      BACKUP_DESTINATION_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_DESTINATION_R2_SECRET_ACCESS_KEY }}
+      BACKUP_ENCRYPTION_KEY_BASE64: ${{ secrets.BACKUP_ENCRYPTION_KEY_BASE64 }}
+      BACKUP_KEY_VERSION: ${{ vars.BACKUP_KEY_VERSION }}
+      BACKUP_SOURCE_R2_BUCKET: ${{ vars.BACKUP_SOURCE_R2_BUCKET }}
+      BACKUP_DESTINATION_R2_BUCKET: ${{ vars.BACKUP_DESTINATION_R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Verify separated backup credentials
+        working-directory: apps/platform-worker
+        run: node operations/backup-tenant.mjs --check-access
+      - id: tenants
+        name: Select eligible tenants
+        working-directory: apps/platform-worker
+        run: |
+          tenants="$(node operations/backup-fleet.mjs --list-active)"
+          count="$(node -e 'const rows=JSON.parse(process.argv[1]); if (!rows.length) process.exit(1); process.stdout.write(String(rows.length))' "$tenants")"
+          echo "tenants=$tenants" >> "$GITHUB_OUTPUT"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+  backup:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        tenant_id: ${{ fromJson(needs.prepare.outputs.tenants) }}
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      BACKUP_ENVIRONMENT: production
+      BACKUP_FLEET_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      CLOUDFLARE_ACCOUNT_ID: "03453ad990acaaa56336e5851e24f490"
+      CONTROL_D1_DATABASE_ID: "ea1fe4aa-5012-492c-859a-1eb7c68b186a"
+      BACKUP_D1_API_TOKEN: ${{ secrets.BACKUP_D1_API_TOKEN }}
+      BACKUP_SOURCE_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_SOURCE_R2_ACCESS_KEY_ID }}
+      BACKUP_SOURCE_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SOURCE_R2_SECRET_ACCESS_KEY }}
+      BACKUP_DESTINATION_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_DESTINATION_R2_ACCESS_KEY_ID }}
+      BACKUP_DESTINATION_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_DESTINATION_R2_SECRET_ACCESS_KEY }}
+      BACKUP_ENCRYPTION_KEY_BASE64: ${{ secrets.BACKUP_ENCRYPTION_KEY_BASE64 }}
+      BACKUP_KEY_VERSION: ${{ vars.BACKUP_KEY_VERSION }}
+      BACKUP_SOURCE_R2_BUCKET: ${{ vars.BACKUP_SOURCE_R2_BUCKET }}
+      BACKUP_DESTINATION_R2_BUCKET: ${{ vars.BACKUP_DESTINATION_R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Back up one independently tracked tenant
+        working-directory: apps/platform-worker
+        run: node operations/backup-tenant.mjs "${{ matrix.tenant_id }}"
+
+  summary:
+    if: ${{ always() && needs.prepare.result == 'success' }}
+    needs: [prepare, backup]
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      BACKUP_ENVIRONMENT: production
+      BACKUP_FLEET_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      BACKUP_EXPECTED_TENANT_COUNT: ${{ needs.prepare.outputs.count }}
+      CLOUDFLARE_ACCOUNT_ID: "03453ad990acaaa56336e5851e24f490"
+      CONTROL_D1_DATABASE_ID: "ea1fe4aa-5012-492c-859a-1eb7c68b186a"
+      BACKUP_D1_API_TOKEN: ${{ secrets.BACKUP_D1_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reconcile fleet results
+        working-directory: apps/platform-worker
+        run: node operations/backup-fleet.mjs --summarize

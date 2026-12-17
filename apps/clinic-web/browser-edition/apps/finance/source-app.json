@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "appId": "company.dental.finance.m17",
+  "title": "Finance",
+  "description": "Finance app for Dental OS, including transaction records, patient payments, general expenses, salary payments, products, purchases, suppliers, and supplier payments.",
+  "icon": "assets/finance.png",
+  "anyCapabilities": ["finance.manage", "patient_payments.outstanding.read"],
+  "excludedRoles": [],
+  "allowedRoles": [],
+  "preferredContentWidth": 1120,
+  "modules": [
+    {
+      "id": "transaction-record",
+      "label": "Overview",
+      "tab": "finance/transactions",
+      "capability": "finance.manage"
+    },
+    {
+      "id": "patient-payments",
+      "label": "Patient payments",
+      "tab": "finance/patient-payments",
+      "capability": "patient_payments.outstanding.read"
+    },
+    {
+      "id": "money-accounts",
+      "label": "Money Accounts",
+      "tab": "finance/money-accounts",
+      "capability": "finance.manage"
+    },
+    {
+      "id": "general-expenses",
+      "label": "General expenses",
+      "tab": "finance/operating-expenses",
+      "capability": "finance.manage"
+    },
+    {
+      "id": "salary-payments",
+      "label": "Salary payments",
+      "tab": "finance/salary-payouts",
+      "capability": "finance.manage"
+    },
+    {
+      "id": "product-list",
+      "label": "Product list",
+      "tab": "finance/products",
+      "capability": "finance.manage"
+    },
+    {
+      "id": "purchases",
+      "label": "Purchases",
+      "tab": "finance/purchases",
+      "capability": "finance.manage"
+    },
+    {
+      "id": "supplier-list",
+      "label": "Supplier list",
+      "tab": "finance/suppliers",
+      "capability": "finance.manage"
+    },
+    {
+      "id": "supplier-payments",
+      "label": "Supplier payments",
+      "tab": "finance/supplier-payments",
+      "capability": "finance.manage"
+    }
+  ]
+}

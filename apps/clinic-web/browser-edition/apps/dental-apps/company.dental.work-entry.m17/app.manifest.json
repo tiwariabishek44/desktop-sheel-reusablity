@@ -1,0 +1,14 @@
+{
+  "appId": "company.dental.work-entry.m17",
+  "publisher": "company",
+  "version": "1.0.8",
+  "entry": "index.html",
+  "sdkMajor": 1,
+  "apiMajor": 1,
+  "capabilities": [
+    "clinic.app.work-entry",
+    "clinic.api.request",
+    "clinic.media.upload",
+    "session.context"
+  ]
+}

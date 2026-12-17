@@ -1,0 +1,103 @@
+.editButton { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--control-h); padding: 0 var(--sp-3); border-radius: var(--r-sm); box-shadow: none; white-space: nowrap; }
+
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.form label, .withdrawForm label { display: grid; gap: var(--sp-1); color: var(--ink-3); font-size: var(--fs-11); font-weight: var(--fw-bold); letter-spacing: .06em; text-transform: uppercase; }
+.form input, .form select, .withdrawForm input { min-height: var(--control-h); width: 100%; padding: 0 var(--sp-3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); color: var(--ink-1); background: var(--surface); font: inherit; font-size: var(--fs-14); font-weight: var(--fw-normal); letter-spacing: normal; text-transform: none; }
+.formActions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-1); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.formActions button { min-height: var(--control-h); border-radius: var(--r-sm); }
+
+.documentHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--acc-border); background: var(--acc-soft); }
+.documentKicker { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--acc-hover); font-size: var(--fs-12); font-weight: var(--fw-bold); }
+.documentHeader h2 { margin: var(--sp-1) 0 0; color: var(--ink-1); font-size: var(--fs-17); }
+.documentHeader p { max-width: 58ch; margin: var(--sp-1) 0 0; color: var(--ink-2); font-size: var(--fs-13); line-height: 1.5; }
+.uploadControls { display: flex; flex: 0 0 auto; align-items: center; }
+.uploadButton { display: inline-flex; min-height: var(--control-h); align-items: center; gap: var(--sp-1); padding: 0 var(--sp-3); border-radius: var(--r-sm); color: #fff; background: var(--acc); cursor: pointer; font-size: var(--fs-13); font-weight: var(--fw-bold); white-space: nowrap; }
+.uploadButton:hover { background: var(--acc-hover); }
+.uploadButton input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.uploadButton:has(input:disabled) { cursor: wait; opacity: .7; }
+
+.tableTitle { display: flex; align-items: center; gap: var(--sp-2); }
+.tableIcon { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--acc-border); border-radius: var(--r-sm); color: var(--acc); background: var(--acc-soft); }
+.tableTitle h3 { margin: 0; color: var(--ink-1); font-size: var(--fs-14); }
+.tableTitle p { margin: 1px 0 0; color: var(--ink-3); font-size: var(--fs-12); }
+.documentCount { padding: 3px var(--sp-2); border: 1px solid var(--acc-border); border-radius: var(--r-pill); color: var(--acc-hover); background: var(--acc-soft); font-size: var(--fs-12); font-weight: var(--fw-bold); }
+.documentAction { min-height: 30px; border-radius: var(--r-sm); font-size: var(--fs-13); }
+.withdrawAction { min-height: 30px; border-color: #fecaca; border-radius: var(--r-sm); color: #b91c1c; font-size: var(--fs-13); }
+.withdrawAction:hover { border-color: #dc2626; color: #fff; background: #dc2626; }
+.empty { margin: var(--sp-3) 0 0; padding: var(--sp-4); border: 1px dashed var(--line-strong); color: var(--ink-3); font-size: var(--fs-13); text-align: center; }
+.workReport { display: grid; gap: var(--sp-3); }
+.workReport :global([data-clinic-data-table]) { border-color: #cbdbe7; border-radius: 10px; box-shadow: 0 10px 28px rgb(15 44 68 / 8%); }
+.workReport :global([data-clinic-data-table] > header) { min-height: 68px; padding: 14px 18px; background: linear-gradient(135deg, #f7fcff 0%, #fff 58%); }
+.workReport :global([data-clinic-data-table] > div:nth-of-type(1)) { background: #f8fbfd; }
+.workReport :global(table thead th) { height: 44px; border-bottom-color: #bdcfdd; color: #29455f; background: #eaf2f7; }
+.workReport :global(table tbody tr:nth-child(even)) { background: #fbfdff; }
+.workReport :global(table tbody tr:hover) { background: #f0f8fc; }
+.workReport :global(table tbody td) { height: 68px; border-bottom-color: #e1e9ef; }
+.workTableTitle { display: flex; align-items: center; gap: 10px; }
+.workTableIcon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border: 1px solid #a9d9ec; border-radius: 9px; color: #087ea4; background: #e7f7fc; }
+.workTableTitle h3 { margin: 0; color: #102b43; font-size: var(--fs-15); letter-spacing: -.01em; }
+.workTableTitle p { margin: 2px 0 0; color: var(--ink-3); font-size: var(--fs-12); font-weight: var(--fw-normal); }
+.workFilters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+.workFilters > span { min-height: var(--control-h); display: inline-flex; align-items: center; gap: 4px; padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: 7px; color: var(--ink-3); background: var(--surface); font-size: var(--fs-13); }
+.workFilters > span strong { color: var(--ink-1); font-weight: var(--fw-bold); }
+.workFilters > .workCount { min-height: 48px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-width: 118px; border-color: #d7e3eb; background: #fff; }
+.workCount strong { font-size: var(--fs-16); line-height: 1.1; }
+.workCount small { color: var(--ink-3); font-size: var(--fs-11); font-weight: var(--fw-medium); }
+.workFilters > .workTotal { min-height: 48px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; border-color: var(--acc-border); color: var(--acc-hover); background: var(--acc-soft); }
+.workFilters > .workTotal strong { color: var(--acc-hover); font-size: var(--fs-16); line-height: 1.1; }
+.workTotal small { color: var(--ink-2); font-size: var(--fs-11); font-weight: var(--fw-medium); }
+.workHint { margin-left: 4px; color: var(--ink-3); font-size: var(--fs-12); line-height: 1.4; }
+.patientCell { display: grid; gap: 2px; }
+.patientCell strong { color: #102b43; font-weight: var(--fw-bold); }
+.patientCell small { color: var(--ink-3); font-size: var(--fs-12); }
+.workDate { color: #173e5d; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.caseCell { display: block; max-width: 25ch; color: #294b68; line-height: 1.45; }
+.protocolCell { color: #183f5e; font-weight: var(--fw-medium); }
+.stageBadge { display: inline-flex; max-width: 100%; padding: 4px 8px; border: 1px solid #c6dfeb; border-radius: 999px; color: #176283; background: #f0f9fc; font-size: var(--fs-12); font-weight: var(--fw-bold); line-height: 1.3; }
+.toothBadge { display: inline-flex; min-height: 25px; align-items: center; padding: 0 8px; border-radius: 5px; color: #4c4666; background: #f2f0f8; font-size: var(--fs-12); font-weight: var(--fw-bold); }
+.workValue { color: #087e73; font-variant-numeric: tabular-nums; }
+.supportingDoctors { color: #304f69; font-size: var(--fs-13); line-height: 1.4; }
+.mutedValue { color: #8998a6; font-size: var(--fs-12); }
+.salaryReport { display: grid; gap: var(--sp-3); }
+.salaryReport :global([data-clinic-data-table]) { border-color: #d5d2e8; border-radius: 10px; box-shadow: 0 10px 28px rgb(46 38 88 / 8%); }
+.salaryReport :global([data-clinic-data-table] > header) { min-height: 68px; padding: 14px 18px; background: linear-gradient(135deg, #f7f5ff 0%, #fff 60%); }
+.salaryReport :global([data-clinic-data-table] > div:nth-of-type(1)) { background: #faf9fd; }
+.salaryReport :global(table thead th) { height: 44px; border-bottom-color: #d3cee5; color: #413960; background: #f0eef8; }
+.salaryReport :global(table tbody tr:nth-child(even)) { background: #fcfbfe; }
+.salaryReport :global(table tbody tr:hover) { background: #f7f5fc; }
+.salaryReport :global(table tbody td) { height: 66px; border-bottom-color: #e8e5f0; }
+.salarySummary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.salarySummary article { display: grid; gap: 3px; min-height: 92px; align-content: center; padding: 14px 16px; border: 1px solid #d8d5e8; border-radius: 9px; background: linear-gradient(145deg, #fff 0%, #faf9fd 100%); box-shadow: 0 5px 16px rgb(46 38 88 / 5%); }
+.salarySummary span { color: #625b7d; font-size: var(--fs-11); font-weight: var(--fw-bold); letter-spacing: .04em; text-transform: uppercase; }
+.salarySummary strong { color: #30284f; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.salarySummary small { color: var(--ink-3); font-size: var(--fs-12); }
+.salaryTableIcon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border: 1px solid #cbc5e7; border-radius: 9px; color: #6253a6; background: #f0edff; }
+.salaryFilters { display: flex; width: 100%; align-items: center; flex-wrap: wrap; gap: 10px; }
+.salaryFilters small { color: var(--ink-3); font-size: var(--fs-12); }
+.salaryPeriod { color: #342a61; font-size: var(--fs-13); }
+.salaryType { display: inline-flex; padding: 4px 8px; border-radius: 999px; color: #51458d; background: #f0edff; font-size: var(--fs-12); font-weight: var(--fw-bold); }
+.salaryStatus { display: inline-flex; padding: 4px 8px; border-radius: 999px; color: #087e68; background: #e9f8f3; font-size: var(--fs-12); font-weight: var(--fw-bold); }
+.salaryStatusVoided { color: #a63a3a; background: #fff0f0; }
+.salaryDetails { display: block; max-width: 28ch; color: #596a79; font-size: var(--fs-13); line-height: 1.4; }
+.noClinicalWork { display: flex; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-4); border: 1px dashed var(--line-strong); background: var(--surface-alt); }
+.noClinicalWork > span { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; color: var(--acc); background: var(--acc-soft); }
+.noClinicalWork h2 { margin: 0; color: var(--ink-1); font-size: var(--fs-15); }
+.noClinicalWork p { margin: var(--sp-1) 0 0; color: var(--ink-3); font-size: var(--fs-13); }
+.error { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid #fecaca; border-radius: var(--r-sm); color: #b91c1c; background: #fef2f2; font-size: var(--fs-13); font-weight: var(--fw-medium); }
+.withdrawForm { display: grid; gap: var(--sp-3); }
+.withdrawForm .formActions { margin: 0; }
+
+@media (max-width: 760px) {
+  .documentHeader { align-items: stretch; flex-direction: column; }
+  .editButton, .uploadButton { justify-content: center; }
+  .form { grid-template-columns: 1fr; }
+  .formActions { grid-column: auto; }
+  .uploadControls { width: 100%; }
+  .uploadButton { width: 100%; }
+  .workFilters { align-items: stretch; }
+  .workFilters > * { flex: 1 1 145px; }
+  .workHint { flex-basis: 100%; margin-left: 0; }
+  .salarySummary { grid-template-columns: 1fr; }
+  .salaryFilters { align-items: stretch; }
+  .salaryFilters > * { flex: 1 1 100%; }
+}

@@ -1,0 +1,12 @@
+# Fresh Cloudflare SaaS platform: local dependencies, builds, and secrets.
+node_modules/
+.firebase/
+.next/
+out/
+.VSCodeCounter/
+*.tsbuildinfo
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example

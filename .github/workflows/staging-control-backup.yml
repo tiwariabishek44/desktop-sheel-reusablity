@@ -1,0 +1,57 @@
+name: Back up staging Control D1
+
+on:
+  workflow_dispatch:
+    inputs:
+      credential_preflight_only:
+        description: Verify Control D1 and destination credentials without a backup
+        required: true
+        default: true
+        type: boolean
+      confirm_staging_action:
+        description: Type CHECK-CONTROL-BACKUP-STAGING or BACKUP-AND-RECOVERY-TEST-CONTROL-STAGING
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: ${{ (inputs.credential_preflight_only && inputs.confirm_staging_action == 'CHECK-CONTROL-BACKUP-STAGING') || (!inputs.credential_preflight_only && inputs.confirm_staging_action == 'BACKUP-AND-RECOVERY-TEST-CONTROL-STAGING') }}
+    runs-on: ubuntu-latest
+    environment: cloudfare-staging
+    concurrency:
+      group: cloudfare-staging-control-backup
+      cancel-in-progress: false
+    env:
+      BACKUP_ENVIRONMENT: cloudfare-staging
+      CLOUDFLARE_ACCOUNT_ID: "03453ad990acaaa56336e5851e24f490"
+      CONTROL_D1_DATABASE_ID: "55ac8b32-9c22-46c5-ab05-45988adff79f"
+      BACKUP_D1_API_TOKEN: ${{ secrets.BACKUP_D1_API_TOKEN }}
+      BACKUP_DESTINATION_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_DESTINATION_R2_ACCESS_KEY_ID }}
+      BACKUP_DESTINATION_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_DESTINATION_R2_SECRET_ACCESS_KEY }}
+      BACKUP_ENCRYPTION_KEY_BASE64: ${{ secrets.BACKUP_ENCRYPTION_KEY_BASE64 }}
+      BACKUP_KEY_VERSION: ${{ vars.BACKUP_KEY_VERSION }}
+      BACKUP_DESTINATION_R2_BUCKET: ${{ vars.BACKUP_DESTINATION_R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cloudfare-staging
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Verify immutable staging Control D1 resources
+        run: |
+          test "$CLOUDFLARE_ACCOUNT_ID" = "03453ad990acaaa56336e5851e24f490"
+          test "$CONTROL_D1_DATABASE_ID" = "55ac8b32-9c22-46c5-ab05-45988adff79f"
+          test "$BACKUP_DESTINATION_R2_BUCKET" = "sajilo-dental-backups-staging"
+          test "$BACKUP_KEY_VERSION" = "staging-v1"
+      - name: Verify Control D1 backup credentials
+        working-directory: apps/platform-worker
+        run: node operations/backup-control.mjs --check-access
+      - name: Back up and restore-test staging Control D1
+        if: ${{ !inputs.credential_preflight_only }}
+        working-directory: apps/platform-worker
+        run: node operations/backup-control.mjs --recovery-drill

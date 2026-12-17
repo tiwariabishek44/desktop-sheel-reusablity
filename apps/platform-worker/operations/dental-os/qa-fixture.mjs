@@ -1,0 +1,43 @@
+// Operator-only staging fixture lifecycle. No new Worker route or direct SQL.
+import fs from 'node:fs/promises';import path from 'node:path';import {randomUUID,randomInt,createHash} from 'node:crypto';import {fixtureBodies,ownedStaff,ownedAppointment} from './qa-fixture-core.mjs';
+const[action,credentialPath,journalPath]=process.argv.slice(2),api='https://dentmitra-api-cloudfare-staging.tiwariamritbabu.workers.dev';
+if(!['--create-staging-only','--resume-staging-only','--cleanup-staging-only','--inspect-staging-only'].includes(action)||!credentialPath||!journalPath||process.argv.length!==5)throw Error('Explicit staging fixture action and protected external credential/journal paths required');
+const repo=path.resolve(new URL('../../../..',import.meta.url).pathname);for(const file of[credentialPath,journalPath])if(path.resolve(file).startsWith(repo+path.sep))throw Error('Operator files must stay outside checkout');
+async function protectedRead(file){const s=await fs.lstat(file);if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1||s.size>16384||(process.platform!=='win32'&&(s.mode&0o077)!==0))throw Error('Unsafe operator file');return JSON.parse(await fs.readFile(file,'utf8'));}
+async function syncParent(file){if(process.platform!=='win32'){const fd=await fs.open(path.dirname(file),'r');try{await fd.sync();}finally{await fd.close();}}}
+async function durable(file,data){const fd=await fs.open(file,'wx',0o600);try{await fd.writeFile(data);await fd.sync();}finally{await fd.close();}await syncParent(file);}
+async function persist(j){const temp=journalPath+'.write-'+randomUUID();await durable(temp,JSON.stringify(j));await fs.rename(temp,journalPath);await syncParent(journalPath);}
+async function json(url,init={}){const r=await fetch(url,{...init,redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok||!r.headers.get('content-type')?.startsWith('application/json')){await r.body?.cancel();throw Error('Staging QA operation refused (HTTP '+r.status+')');}const reader=r.body.getReader(),chunks=[];let size=0;try{for(;;){const p=await reader.read();if(p.done)break;size+=p.value.length;if(size>65536)throw Error('QA response bound');chunks.push(Buffer.from(p.value));}}finally{await reader.cancel().catch(()=>{});reader.releaseLock();}return JSON.parse(Buffer.concat(chunks).toString());}
+let input=await protectedRead(credentialPath),token;
+try{
+ const config=JSON.parse(await fs.readFile(new URL('../../wrangler.jsonc',import.meta.url),'utf8'));if(config.name!=='dentmitra-api-cloudfare-staging'||config.vars.APP_ENV!=='cloudfare-staging'||config.vars.FIREBASE_PROJECT_ID!=='dental-managemetn-staging')throw Error('Unmapped staging target');
+ const health=await json(api+'/health');if(health.environment!=='cloudfare-staging'||health.status!=='ok')throw Error('Staging health mismatch');
+ const auth=await json('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+config.vars.FIREBASE_WEB_API_KEY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:input.email,password:input.password,returnSecureToken:true})});input=undefined;token=auth.idToken;const claims=JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString());if(claims.aud!=='dental-managemetn-staging')throw Error('Firebase project mismatch');
+ const call=(method,p,body,key)=>{const url=new URL(p,api);if(url.origin!==api)throw Error('QA origin mismatch');return json(url.href,{method,headers:{authorization:'Bearer '+token,...(body?{'content-type':'application/json'}:{}),...(key?{'idempotency-key':key}:{})},...(body?{body:JSON.stringify(body)}:{})});};
+ const me=(await call('GET','/v1/me')).session;if(me.clinicUser.role!=='admin'||!me.clinicUser.capabilities.includes('staff.manage')||!me.clinicUser.capabilities.includes('appointments.access'))throw Error('Approved clinic admin capabilities required');const owner=createHash('sha256').update(me.clinic.tenantId+':'+me.clinicUser.clinicUserId).digest('hex');
+ let j;
+ if(action==='--create-staging-only'){
+  let date;for(let n=0;n<5;n++){date=`${2100+randomInt(100)}-${String(randomInt(1,13)).padStart(2,'0')}-${String(randomInt(1,29)).padStart(2,'0')}`;const result=await call('GET','/v1/appointments?date='+date);if(Array.isArray(result.appointments)&&result.appointments.length===0)break;date=undefined;}if(!date)throw Error('No empty synthetic future day');
+  const marker='dental-os-qa-m09-'+randomUUID();j={format:1,environment:'cloudfare-staging',owner,marker,date,staffId:null,appointmentId:null,staffKey:'qa-staff-'+randomUUID(),appointmentKey:'qa-appointment-'+randomUUID(),cancelKey:'qa-cancel-'+randomUUID(),inactivateKey:'qa-inactivate-'+randomUUID()};await durable(journalPath,JSON.stringify(j));
+ }else j=await protectedRead(journalPath);
+ if(!['staffId','appointmentId'].every(k=>j[k]===null||typeof j[k]==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(j[k])))throw Error('Unsafe fixture ID');
+ if(j.format!==1||j.environment!=='cloudfare-staging'||j.owner!==owner||!['staffKey','appointmentKey','cancelKey','inactivateKey'].every(k=>typeof j[k]==='string'&&/^qa-[a-z]+-[a-f0-9-]{36}$/.test(j[k])))throw Error('Fixture journal identity mismatch');
+ if(action==='--inspect-staging-only'&&(!j.staffId||!j.appointmentId))throw Error('Inspection cannot create missing fixtures');
+ const bodies=fixtureBodies(j.marker,j.date);
+ // Original-key replay resolves an unknown create; never generate replacement keys.
+ if(!j.staffId){const staff=ownedStaff((await call('POST','/v1/clinic/staff',bodies.staff,j.staffKey)).staff,j);j.staffId=staff.staffId;await persist(j);}
+ if(!j.appointmentId){const appointment=ownedAppointment((await call('POST','/v1/appointments',bodies.appointment,j.appointmentKey)).appointment,j);j.appointmentId=appointment.appointmentId;await persist(j);}
+ const staff=ownedStaff((await call('GET','/v1/clinic/staff/'+j.staffId)).staff,j),rows=(await call('GET','/v1/appointments?date='+j.date)).appointments,appointment=ownedAppointment(rows?.find(r=>r.appointmentId===j.appointmentId),j);
+ if(action==='--inspect-staging-only'){
+  const forbidden=await fetch(api+'/v1/platform/tenants',{headers:{authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(15000)});if(forbidden.status!==403)throw Error('Clinic/platform separation regression');await forbidden.body?.cancel();
+  const reachable=await Promise.all(['https://cloudfare-dental-saas-staging.web.app','https://cloudfare-dental-super-admin-staging.web.app'].map(async url=>{const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(15000)});const ok=r.ok;await r.body?.cancel();return ok;}));if(!reachable.every(Boolean))throw Error('Existing staging client unavailable');
+  console.log(JSON.stringify({environment:'cloudfare-staging',serverOwnedRecordPresent:true,status:appointment.status,rowVersion:appointment.rowVersion,onlyOwnedAppointmentOnDay:rows.length===1,clinicPlatformDenied:true,clinicWebReachable:reachable[0],superAdminWebReachable:reachable[1]}));
+ }
+ else if(action!=='--cleanup-staging-only'){if(rows.length!==1||staff.status!=='active'||appointment.status==='cancelled')throw Error('Fixture no longer isolated/active');console.log('Synthetic staging fixture ready; owned IDs/date are in protected operator journal.');}
+ else{
+  if(appointment.status!=='cancelled')ownedAppointment((await call('POST','/v1/appointments/'+j.appointmentId+'/status',{status:'cancelled',expectedRowVersion:appointment.rowVersion},j.cancelKey)).appointment,j);
+  if(staff.status!=='inactive')ownedStaff((await call('PATCH','/v1/clinic/staff/'+j.staffId,{...bodies.staff,status:'inactive',expectedRowVersion:staff.rowVersion},j.inactivateKey)).staff,j);
+  const finalStaff=ownedStaff((await call('GET','/v1/clinic/staff/'+j.staffId)).staff,j),finalAppointment=ownedAppointment((await call('GET','/v1/appointments?date='+j.date)).appointments.find(r=>r.appointmentId===j.appointmentId),j);if(finalStaff.status!=='inactive'||finalAppointment.status!=='cancelled')throw Error('Fixture cleanup not confirmed');
+  const report={environment:'cloudfare-staging',staffId:j.staffId,appointmentId:j.appointmentId,date:j.date,appointmentCancelled:true,staffInactive:true,auditReceiptsPreserved:true,noProductionChange:true};try{await durable(journalPath+'.cleanup.json',JSON.stringify(report,null,2));}catch(e){if(e.code!=='EEXIST'||JSON.stringify(await protectedRead(journalPath+'.cleanup.json'))!==JSON.stringify(report))throw e;}await fs.unlink(journalPath);await syncParent(journalPath);console.log('Owned synthetic appointment cancelled and doctor inactive; audit/receipts preserved, operator journal removed.');
+ }
+}finally{input=undefined;token=undefined;}

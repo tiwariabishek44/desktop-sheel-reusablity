@@ -1,0 +1,78 @@
+name: Back up staging clinic tenants
+
+on:
+  workflow_dispatch:
+    inputs:
+      credential_preflight_only:
+        description: Verify separated staging credentials without backing up a tenant
+        required: false
+        default: false
+        type: boolean
+      tenant_id:
+        description: Synthetic staging tenant UUID; required unless running credential preflight only
+        required: false
+        type: string
+      recovery_drill:
+        description: Run an isolated restore drill (requires one tenant UUID)
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: cloudfare-staging
+    concurrency:
+      group: cloudfare-staging-tenant-backup
+      cancel-in-progress: false
+    env:
+      BACKUP_ENVIRONMENT: cloudfare-staging
+      CLOUDFLARE_ACCOUNT_ID: "03453ad990acaaa56336e5851e24f490"
+      CONTROL_D1_DATABASE_ID: "55ac8b32-9c22-46c5-ab05-45988adff79f"
+      BACKUP_D1_API_TOKEN: ${{ secrets.BACKUP_D1_API_TOKEN }}
+      BACKUP_SOURCE_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_SOURCE_R2_ACCESS_KEY_ID }}
+      BACKUP_SOURCE_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SOURCE_R2_SECRET_ACCESS_KEY }}
+      BACKUP_DESTINATION_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_DESTINATION_R2_ACCESS_KEY_ID }}
+      BACKUP_DESTINATION_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_DESTINATION_R2_SECRET_ACCESS_KEY }}
+      BACKUP_ENCRYPTION_KEY_BASE64: ${{ secrets.BACKUP_ENCRYPTION_KEY_BASE64 }}
+      BACKUP_KEY_VERSION: ${{ vars.BACKUP_KEY_VERSION }}
+      BACKUP_SOURCE_R2_BUCKET: ${{ vars.BACKUP_SOURCE_R2_BUCKET }}
+      BACKUP_DESTINATION_R2_BUCKET: ${{ vars.BACKUP_DESTINATION_R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Verify immutable staging resources
+        run: |
+          test "$CLOUDFLARE_ACCOUNT_ID" = "03453ad990acaaa56336e5851e24f490"
+          test "$CONTROL_D1_DATABASE_ID" = "55ac8b32-9c22-46c5-ab05-45988adff79f"
+          test "$BACKUP_SOURCE_R2_BUCKET" = "dentmitra-private-cloudfare-staging"
+          test "$BACKUP_DESTINATION_R2_BUCKET" = "sajilo-dental-backups-staging"
+          test "$BACKUP_SOURCE_R2_BUCKET" != "$BACKUP_DESTINATION_R2_BUCKET"
+          test "$BACKUP_KEY_VERSION" = "staging-v1"
+      - name: Verify separated backup credentials
+        working-directory: apps/platform-worker
+        run: node operations/backup-tenant.mjs --check-access
+      - name: Validate manual staging request
+        env:
+          PREFLIGHT_ONLY: ${{ inputs.credential_preflight_only || inputs.tenant_id == 'credential-preflight-only' }}
+          TENANT_ID: ${{ inputs.tenant_id }}
+        run: |
+          if [ "$PREFLIGHT_ONLY" != "true" ] && [ -z "$TENANT_ID" ]; then
+            echo "tenant_id is required unless credential_preflight_only is true" >&2
+            exit 1
+          fi
+      - name: Back up one staging tenant
+        if: ${{ !inputs.credential_preflight_only && inputs.tenant_id != '' && inputs.tenant_id != 'credential-preflight-only' && !inputs.recovery_drill }}
+        working-directory: apps/platform-worker
+        run: node operations/backup-tenant.mjs "${{ inputs.tenant_id }}"
+      - name: Back up and restore-test one staging tenant
+        if: ${{ !inputs.credential_preflight_only && inputs.tenant_id != '' && inputs.tenant_id != 'credential-preflight-only' && inputs.recovery_drill }}
+        working-directory: apps/platform-worker
+        run: node operations/backup-tenant.mjs "${{ inputs.tenant_id }}" --recovery-drill

@@ -1,0 +1,42 @@
+name: Upgrade and seed clinic starter protocols
+
+on:
+  workflow_dispatch:
+    inputs:
+      tenant_id:
+        description: Optional active clinic tenant UUID; leave blank to upgrade every active staging clinic
+        required: false
+        type: string
+      confirm_staging:
+        description: Type UPGRADE-AND-SEED to run the controlled staging operation
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  upgrade-and-seed:
+    if: ${{ inputs.confirm_staging == 'UPGRADE-AND-SEED' }}
+    runs-on: ubuntu-latest
+    environment: cloudfare-staging
+    concurrency:
+      group: clinic-starter-protocols-${{ inputs.tenant_id || 'all-staging-tenants' }}
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_ACCOUNT_ID: "03453ad990acaaa56336e5851e24f490"
+      CONTROL_D1_DATABASE_ID: "55ac8b32-9c22-46c5-ab05-45988adff79f"
+      CLOUDFLARE_PROVISIONER_API_TOKEN: ${{ secrets.CLOUDFLARE_PROVISIONER_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install restricted-operation dependencies
+        working-directory: apps/platform-worker
+        run: npm ci
+      - name: Upgrade Clinic D1 schema and add missing starter protocols
+        working-directory: apps/platform-worker
+        run: node operations/upgrade-and-seed-clinics.mjs "${{ inputs.tenant_id }}"

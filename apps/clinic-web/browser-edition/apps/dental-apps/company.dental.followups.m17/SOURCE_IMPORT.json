@@ -1,0 +1,270 @@
+{
+  "repository": "Business-It-Partners/dental-saas",
+  "revision": "f0d059d36540b4b6907cace089085ce0df62d454",
+  "method": "The existing M17 Follow-ups implementation is retained in a new M17-specific package identity. This ledger pins the Dental SaaS behavior and contract reviewed for the app; version 1.0.0 is the first package under company.dental.followups.m17.",
+  "imports": [
+    {
+      "source": "apps/clinic-web/src/features/follow-ups/components/CreateFollowUpModal.tsx",
+      "destination": "apps/dental-apps/company.dental.followups.m17/src/features/follow-ups/components/CreateFollowUpModal.tsx",
+      "gitBlob": "83b989a5c5994ab3c3e09dc31c3b897a2bd39f47",
+      "sha256": "9f87df7d9c81cd61b0e7e52784a603e6f523c65f82999b44f18bc9bf411fde9c"
+    },
+    {
+      "source": "apps/clinic-web/src/features/follow-ups/components/FollowUpsView.tsx",
+      "destination": "apps/dental-apps/company.dental.followups.m17/src/features/follow-ups/components/FollowUpsView.tsx",
+      "gitBlob": "ede142b9534deb419475ea270542b6307498eec0",
+      "sha256": "806bb31e41395f62d55a348dcff4e701e3f08ece6aa97db398b2cf7bfb962258"
+    },
+    {
+      "source": "apps/clinic-web/src/features/follow-ups/createFollowUpModel.ts",
+      "destination": "apps/dental-apps/company.dental.followups.m17/src/features/follow-ups/createFollowUpModel.ts",
+      "gitBlob": "d2d593b726c4b6a2c127671e392d1107093141fc",
+      "sha256": "ed088f3f3f2a83ea8a734843f2dca805cc1c6e43ebc1569897c10e04a7ac2f2a"
+    },
+    {
+      "source": "apps/clinic-web/src/features/follow-ups/usePagedFollowUps.ts",
+      "destination": "apps/dental-apps/company.dental.followups.m17/src/features/follow-ups/usePagedFollowUps.ts",
+      "gitBlob": "a9163b08bc13652b48c27625893a04a4661faabc",
+      "sha256": "4b92718e0bfc1f9dba2236a503e4f368baa272f24985003938dc333db4b7c34e"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/clinic.css",
+      "destination": "packages/dental-ui/src/shared/clinic.css",
+      "gitBlob": "54d1275217759d95df2f2a1cbafdd9563d05be08",
+      "sha256": "61e0f2680562ae61e9f5f8bbe45c2ed91cccc70aa1b471a6046c38ddd77ffcd4"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/dates/NepaliDatePicker.tsx",
+      "destination": "packages/dental-ui/src/shared/dates/NepaliDatePicker.tsx",
+      "gitBlob": "d54643c2c7e7608207c40d7a203d62f424e36b65",
+      "sha256": "a3617a597bef84f43bba78d904ae529b32cd89885ba61e1aaa5a21c21d1510db"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/dates/TimePicker.tsx",
+      "destination": "packages/dental-ui/src/shared/dates/TimePicker.tsx",
+      "gitBlob": "3a57bd6e1c466edcd0fbb3eed25f23e80019f737",
+      "sha256": "f90e65aa3883737ee3cf5f812466d76950f9eaa0bdc0278134f537119aed183e"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/dates/bikramSambat.ts",
+      "destination": "packages/dental-ui/src/shared/dates/bikramSambat.ts",
+      "gitBlob": "a2b9be92e178553462a447f4d5fa76cf626249bd",
+      "sha256": "7f7cd07804ef925142b2e4a76fd5b6caf87888a620d2bf5d2a09b7e6e78eab09"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/dates/nepaliDate.ts",
+      "destination": "packages/dental-ui/src/shared/dates/nepaliDate.ts",
+      "gitBlob": "e924d76e78a0a47e0e8d40fb0afbde1406538ebb",
+      "sha256": "33c0f9a5c5e7efe3360f4942256cd6aec99fbdadfcb253264478b5ce3b9e047f"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicDataTable.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicDataTable.tsx",
+      "gitBlob": "f2fc4e4380a6951c2089d46ebe594554defb9bc9",
+      "sha256": "62478d5fd1f909d7088e9c87538626b838416c918ba6eeb3b06d70c70a322741"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicDetailBackButton.module.css",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicDetailBackButton.module.css",
+      "gitBlob": "3c81aa011dc987841aaa92118841de09f539e19a",
+      "sha256": "11093412051b41d1dd96a64e949bd518e310363517953d2058599a0ce831b685"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicDetailBackButton.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicDetailBackButton.tsx",
+      "gitBlob": "908cec4d40bf2c1e1be426e6c5e8dbdc18ba7618",
+      "sha256": "2afb05d87ba628904def6e7a3b55b242a0151dc98ad5a816da227acdf5913d10"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicLoadingOverlay.module.css",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicLoadingOverlay.module.css",
+      "gitBlob": "b18528b3957a97c340abab064daa860d59b78301",
+      "sha256": "614d6aaf1d4b4617f8175d94f6c2217340d52b512b103ffd149ee4213087ade9"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicLoadingOverlay.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicLoadingOverlay.tsx",
+      "gitBlob": "f847cfa8726226beca8f3819498e5006411030d6",
+      "sha256": "7eafe421c97a1611715393eb11ff5a65ea17610b51081c5fbdd01089c9c439a0"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicModal.module.css",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicModal.module.css",
+      "gitBlob": "31af10e13a539fd3fed0ada8b83ae0149c8ee851",
+      "sha256": "7fb9b63d8c465eb83221a648b9f064222b8e4c85c9276e169e4d83db02baf741"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicModal.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicModal.tsx",
+      "gitBlob": "e1cda0c8feb2f0785c92153e02d3d5ad7b16ff11",
+      "sha256": "4ffcdc60ec6ed9c54f1bc243e06c8113232e07edfd062b69c175f0bc66fe2204"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicPageRefresh.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicPageRefresh.tsx",
+      "gitBlob": "b486e17786402add2cbba86e39513e6c9ddfe95a",
+      "sha256": "f5e69620ab0ac47496b5636fe04db6748d3c62570aff40caaf74a130307b4137"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicSnackbar.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicSnackbar.tsx",
+      "gitBlob": "5e856cae59554ec97ee5b981802f9553e70f8289",
+      "sha256": "d7e9661fdec27d20af2bf76465ad0febfe67ce3f4cdbb5251ff6465715c3415c"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicTable.module.css",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicTable.module.css",
+      "gitBlob": "eb7be35ef58e9ab557af5cf2ec36e7727141c8c4",
+      "sha256": "b82e10c87fec43ef3ac4d9648d2689ee5f8592cf69aa9a10e75171c620be363b"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/ClinicTable.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/ClinicTable.tsx",
+      "gitBlob": "dbb8ba47247afdeee9e4f3fd6277c2296b2a8809",
+      "sha256": "f19c5ef45e8ee82e7114375f3f360d03664c376d5e2e634b8309898a32ed686d"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/SnackbarProvider.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/SnackbarProvider.tsx",
+      "gitBlob": "9e463b6b80f591d47799ac624bff6db5939d5825",
+      "sha256": "887e36fb882994d29603d772371d0e9a732cd97fe315b6e96f8099709e60c5f2"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/bodyScrollLock.ts",
+      "destination": "packages/dental-ui/src/shared/ui/bodyScrollLock.ts",
+      "gitBlob": "981122eed64a831cb6199067df6b27843303e35f",
+      "sha256": "21e4adf145f249a2f350574a59bfa628b1e74dde39656f7f84ab83ee88a0e67b"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/bodyScrollLockManager.ts",
+      "destination": "packages/dental-ui/src/shared/ui/bodyScrollLockManager.ts",
+      "gitBlob": "80b287234cb65dcb37bef509d2396914c8450067",
+      "sha256": "5af676e5572d026fe617f09253e366009a18ec21ca59087585260541f7cbf6f2"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/pagination.ts",
+      "destination": "packages/dental-ui/src/shared/ui/pagination.ts",
+      "gitBlob": "42c4810cf16560cefb8f7f7fae9f28d54b61f594",
+      "sha256": "8bf7306ea60f12bd8375405ba5c950a39a26f83f623cc0136fb147c5567a8a8f"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/DataTable.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/DataTable.tsx",
+      "gitBlob": "bb3c533c69e672fdd72ce9b186e7dc00bc711089",
+      "sha256": "29861d62e7faa9516bc1b9cfe84c9da6147f37b6d3089670c63ef7799ed11d63"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/Drawer.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/Drawer.tsx",
+      "gitBlob": "9f42d4559d56fb17227d87842262f1bed9b14749",
+      "sha256": "bdbab76ad013c8064790be40c868232bd98bcd357e57e5026ee4f97c121aa880"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/Feedback.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/Feedback.tsx",
+      "gitBlob": "38212c200503354d1855f551ba8b717c32a93e57",
+      "sha256": "2d9211000042d9eb86aad3c9db29cad7053a50c9a396af90dafd36cba6d0acad"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/Field.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/Field.tsx",
+      "gitBlob": "2b0de37cd03df1acfacde8a3c752679902001cbd",
+      "sha256": "1ff96fe0dbdba0d6813e1929600c878fab3d12cc1a2d9ed09d10728d43db7437"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/Layout.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/Layout.tsx",
+      "gitBlob": "4147115d254e25b42c4fc95f3784083da188305d",
+      "sha256": "ac8059a77340ebe00fbbec7e908d77793b712a13496cb8399263bbe62ae55a30"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/Modal.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/Modal.tsx",
+      "gitBlob": "f9d8ef50a8248ffd7009b49508329c2188472a8d",
+      "sha256": "036af27901f1a5d7bbfa6e5272cf106c379982da599a3d3a87ca8fa6d8ddc013"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/StackCell.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/StackCell.tsx",
+      "gitBlob": "ada512d38ab30d65400fab96a74bb43646426c42",
+      "sha256": "b5365f3b7c6dfd2e5d5e3eb80c3e5d911fdcbf3577fd994030cef2ebe38113df"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/StatTile.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/StatTile.tsx",
+      "gitBlob": "5fbe653a07a93726897a7458de826933f098277b",
+      "sha256": "57052d6b883a515343d839f69b26fabc20b3648abc932863ff76e03670a3e227"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/Table.tsx",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/Table.tsx",
+      "gitBlob": "38c937e82b6ad4ee27f3d840ef5ded8567cda82c",
+      "sha256": "e40a37eb4585f955384c1e188d76d85680c81aa1fd979d7ffa050bf406e741b9"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/index.ts",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/index.ts",
+      "gitBlob": "99499b16ae046e63a0b3b2cb1e2fb4a491ed2893",
+      "sha256": "a1319f850fac0f47396c4f91b57cf9e43dd419b72e5741f3c0545aa165beaacd"
+    },
+    {
+      "source": "apps/clinic-web/src/shared/ui/workspace-primitives/ui.module.css",
+      "destination": "packages/dental-ui/src/shared/ui/workspace-primitives/ui.module.css",
+      "gitBlob": "fae88951dc1f90aa48b4486d6030b0d96bb750c7",
+      "sha256": "2542d317256574b3b4573959e6e0f0147af280394856033c032e6dbada324797"
+    },
+    {
+      "source": "apps/clinic-web/src/features/patients/types.ts",
+      "destination": "apps/dental-apps/company.dental.followups.m17/src/features/patients/types.ts",
+      "gitBlob": "e1baa4c1dad3ac768e6dd5e0f9d2da633a31f73a",
+      "selection": [
+        "FollowUpWorklistItem",
+        "FollowUpCreateInput",
+        "FollowUpScheduleInput",
+        "FollowUpToggleInput",
+        "FollowUpToggleResult",
+        "PatientFollowUp",
+        "PatientSummary"
+      ]
+    },
+    {
+      "source": "apps/clinic-web/src/features/patients/model/domain.ts",
+      "destination": "apps/dental-apps/company.dental.followups.m17/src/features/patients/model/domain.ts",
+      "gitBlob": "b1eee207cc3b51d2dd43ed5c06094c1d861fbc82",
+      "selection": [
+        "FollowUp",
+        "FollowUpStatus",
+        "addDaysISO",
+        "dueLabelFor",
+        "formatTime12",
+        "telLink",
+        "todayLabel",
+        "todayISO",
+        "formatDateShort"
+      ]
+    }
+  ],
+  "excluded": [
+    "features/follow-ups/api",
+    "features/patients/model/domain",
+    "features/patients/types",
+    "shared/api/dentalOsRuntime",
+    "shared/api/httpClient",
+    "shared/auth/firebaseClient",
+    "shell/routing/useClinicRouteState"
+  ],
+  "externalDependencies": [
+    "@sbmdkl/nepali-date-converter",
+    "lucide-react",
+    "react",
+    "react-dom"
+  ],
+  "m17AppSourceRevision": "f9fed854c564389a1121a9d116c1d82c0d65a4cf",
+  "localPatches": [
+    {
+      "date": "2026-10-30",
+      "destination": "apps/dental-apps/company.dental.followups.m17/src/features/follow-ups/usePagedFollowUps.ts",
+      "description": "Count only pending current recalls in summary tiles; caught and missed current rows remain visible in selected-date views."
+    }
+  ]
+}

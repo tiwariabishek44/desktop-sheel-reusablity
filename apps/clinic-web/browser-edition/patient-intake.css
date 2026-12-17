@@ -1,0 +1,627 @@
+:root {
+  color-scheme: light;
+  font-family: "Open Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #11194b;
+  background: #f8f8ff;
+  --ink: #101849;
+  --muted: #59648e;
+  --line: #deddf4;
+  --paper: #ffffff;
+  --primary: #5944ee;
+  --primary-hover: #4734d7;
+  --coral: #bd334f;
+  --focus: rgba(89, 68, 238, .2);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  color: var(--ink);
+  background: #f8f8ff;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.publicIntakeShell {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: max(27px, env(safe-area-inset-top)) 24px 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 32% 180px at 84% 0%, rgba(194, 190, 255, .48), transparent 72%),
+    radial-gradient(ellipse 40% 220px at 6% 100%, rgba(214, 210, 255, .3), transparent 75%),
+    #f8f8ff;
+}
+
+.publicIntakeContent {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 940px);
+  margin: 0 auto;
+}
+
+.publicIntakeClinic {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 22px;
+  margin: 0 0 29px;
+}
+
+.publicIntakeLogo {
+  position: relative;
+  display: grid;
+  width: 78px;
+  height: 76px;
+  flex: 0 0 78px;
+  overflow: hidden;
+  place-items: center;
+  border: 0;
+  border-radius: 18px;
+  color: var(--primary);
+  background: transparent;
+  font-size: 27px;
+  font-weight: 750;
+}
+
+.publicIntakeLogo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: contain;
+  background: transparent;
+}
+
+.publicIntakeLogo img[hidden],
+.publicIntakeLogo span[hidden] { display: none; }
+.publicIntakeLogo span { display: grid; place-items: center; }
+.publicIntakeClinicDivider { width: 3px; height: 62px; flex: 0 0 3px; background: #4e39d8; }
+.publicIntakeClinicCopy { min-width: 0; }
+
+.publicIntakeClinic h2 {
+  margin: 0;
+  color: #11194b;
+  font-family: "Open Sans", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(23px, 3vw, 29px);
+  font-weight: 700;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.publicIntakeHero {
+  position: relative;
+  min-height: 210px;
+  margin: 0 0 34px;
+  border-radius: 36px;
+  background: linear-gradient(112deg, #e8e6ff 0%, #e9e7ff 54%, #dedbff 100%);
+}
+
+.publicIntakeHeroCopy {
+  position: relative;
+  z-index: 2;
+  width: 68%;
+  padding: 45px 40px 36px;
+}
+
+.publicIntakeHero h1 {
+  margin: 0 0 10px;
+  color: #10194d;
+  font-size: clamp(30px, 4.45vw, 44px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -.035em;
+}
+
+.publicIntakeHeroCopy > span {
+  display: block;
+  width: 81px;
+  height: 7px;
+  margin-top: 10px;
+  border-radius: 99px;
+  background: #5b46eb;
+}
+
+.publicIntakeHeroArt {
+  position: absolute;
+  z-index: 1;
+  top: -32px;
+  right: 0;
+  display: block;
+  width: min(38%, 355px);
+  height: auto;
+  pointer-events: none;
+}
+
+.publicIntakeMessage {
+  margin: 0 0 20px;
+  border: 1px solid #dedbff;
+  border-radius: 14px;
+  padding: 16px 20px;
+  color: #33356e;
+  background: #f0efff;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.publicIntakeMessage[data-state="error"] {
+  border-color: #f0c9d1;
+  color: #8a2742;
+  background: #fff5f6;
+}
+
+.publicIntakeMessage[hidden] { display: none; }
+
+#patient-intake-form {
+  display: block;
+  margin: 0;
+}
+
+#patient-intake-form[hidden] { display: none; }
+
+.publicIntakeFormCard {
+  display: grid;
+  gap: 22px;
+  border: 1px solid #eceaff;
+  border-radius: 27px;
+  padding: 28px 30px 23px;
+  background: #ffffff;
+  box-shadow: 0 9px 22px rgba(47, 44, 145, .08), 0 1px 3px rgba(41, 38, 105, .035);
+}
+
+.publicIntakeField {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.publicIntakeField > span {
+  color: #11194b;
+  font-size: clamp(15px, 1.8vw, 18px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.publicIntakeField b { color: #eb283c; font-size: 1.08em; }
+
+.publicIntakeInputControl {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  align-items: center;
+  gap: 9px;
+  border: 1.5px solid #dddff3;
+  border-radius: 13px;
+  padding: 0 12px;
+  background: var(--paper);
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.publicIntakeInputControl:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+.publicIntakeFieldIcon {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.publicIntakeField input,
+.publicIntakeField select {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  outline: none;
+  color: #141b4c;
+  background-color: transparent;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.3;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.publicIntakeField input::placeholder { color: #8286b4; opacity: 1; }
+.publicIntakeField input[type="number"]::-webkit-inner-spin-button,
+.publicIntakeField input[type="number"]::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+.publicIntakeInputControl:hover { border-color: #aaa9dc; }
+.publicIntakeField input:disabled,
+.publicIntakeField select:disabled { color: #667085; }
+
+.publicIntakeField select {
+  padding-right: 27px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23424e62' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 3px center;
+}
+
+.publicIntakeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.publicIntakeEmergencySection {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+.publicIntakeEmergencyDivider {
+  width: 100%;
+  height: 2px;
+  background: #c9c5ed;
+}
+
+.publicIntakeEmergency {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.publicIntakeEmergency legend {
+  display: block;
+  width: 100%;
+  margin: 0 0 15px;
+  color: #11194b;
+  font-size: clamp(17px, 2.1vw, 21px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.publicIntakeEmergency legend small { color: #59648e; font-size: .82em; font-weight: 500; }
+.publicIntakeEmergencyFields { display: grid; gap: 20px; }
+.publicIntakeEmergencyGrid { gap: 22px; }
+.publicIntakeEmergencyPhone { grid-column: 1 / -1; }
+
+.publicIntakeFormFooter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  margin: 14px auto 0;
+  color: #344273;
+  font-size: 18px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.publicIntakeFormFooter svg { width: 32px; height: 36px; flex: 0 0 32px; fill: #5a46e8; }
+.publicIntakeFormFooter .publicIntakeShieldCheck { fill: none; stroke: #ffffff; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+
+.publicIntakeFormWaves {
+  position: relative;
+  z-index: 0;
+  width: 100vw;
+  margin: -4px 0 0 calc(50% - 50vw);
+  line-height: 0;
+  pointer-events: none;
+}
+
+.publicIntakeFormWaves img { display: block; width: 100%; height: auto; }
+.publicIntakeShell[data-state="success"] .publicIntakeFormFooter,
+.publicIntakeShell[data-state="success"] .publicIntakeFormWaves { display: none; }
+
+.publicIntakeSubmit {
+  display: flex;
+  width: 100%;
+  min-height: 74px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 0;
+  border: 0;
+  border-radius: 20px;
+  padding: 0 22px;
+  color: #ffffff;
+  background: linear-gradient(105deg, #5d43eb 0%, #5745e9 54%, #5a45e8 100%);
+  box-shadow: 0 8px 16px rgba(76, 56, 222, .15);
+  font: inherit;
+  font-size: 23px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .16s ease, box-shadow .16s ease, transform .16s ease;
+  touch-action: manipulation;
+}
+
+.publicIntakeSubmit svg { display: block; width: 35px; height: 35px; fill: #ffffff; stroke: #ffffff; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.publicIntakeSubmit:hover { background: var(--primary-hover); box-shadow: 0 5px 14px rgba(47, 42, 139, .16); }
+.publicIntakeSubmit:active { transform: translateY(1px); }
+.publicIntakeSubmit:disabled { cursor: wait; opacity: .7; }
+.publicIntakeSubmit:focus-visible { outline: 3px solid rgba(84, 72, 238, .32); outline-offset: 3px; }
+
+.publicIntakeError {
+  margin: 14px 0 0;
+  border: 1px solid #f0c9d1;
+  border-radius: 11px;
+  padding: 12px 14px;
+  color: #8a2742;
+  background: #fff5f6;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.publicIntakeError[hidden] { display: none; }
+
+.publicIntakeCornerDecoration { display: none; }
+
+.publicIntakeConfirmation {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 0 96px;
+  text-align: center;
+}
+
+.publicIntakeConfirmation[hidden] { display: none; }
+.publicIntakeConfirmation:focus { outline: none; }
+
+.publicIntakeSuccessIllustration {
+  display: block;
+  width: min(100%, 440px);
+  height: auto;
+  margin: 0 auto 14px;
+}
+
+.publicIntakeConfirmation h2 {
+  margin: 0 0 16px;
+  color: #101f51;
+  font-family: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(28px, 4.5vw, 46px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -.035em;
+}
+
+.publicIntakeConfirmation p {
+  width: 100%;
+  max-width: 760px;
+  margin: 0;
+  color: #405174;
+  font-size: clamp(16px, 1.9vw, 21px);
+  line-height: 1.5;
+}
+
+.publicIntakeNextStep {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  min-height: 144px;
+  margin: 32px 0 0;
+  border: 1.5px solid #dedcff;
+  border-radius: 22px;
+  padding: 22px 28px;
+  background: linear-gradient(115deg, #f3f2ff 0%, #faf9ff 100%);
+  text-align: left;
+}
+
+.publicIntakeInfoIcon {
+  display: block;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.publicIntakeNextStep h3 {
+  margin: 0 0 5px;
+  color: #4e35d7;
+  font-family: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(19px, 2.35vw, 26px);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.publicIntakeNextStep p { color: #405174; font-size: clamp(15px, 1.7vw, 18px); line-height: 1.5; }
+
+.publicIntakeThankYou {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.publicIntakeThankYouDivider {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 76px 1fr;
+  align-items: center;
+  gap: 22px;
+  margin: 0 0 2px;
+}
+
+.publicIntakeThankYouDivider > span { height: 3px; border-radius: 3px; background: #d2ceff; }
+.publicIntakeThankYouDivider img { display: block; width: 76px; height: 76px; object-fit: contain; }
+
+.publicIntakeThankYou h3 {
+  margin: 0;
+  color: #5238e4;
+  font-family: "Dancing Script", "Brush Script MT", cursive;
+  font-size: clamp(29px, 3.8vw, 42px);
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.publicIntakeThankYou p { font-size: clamp(15px, 1.8vw, 19px); }
+
+.publicIntakeWaves {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 116px;
+  overflow: hidden;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.publicIntakeWaves[hidden] { display: none; }
+.publicIntakeWaves img { display: block; width: 100%; height: 100%; object-fit: fill; }
+
+.publicIntakeShell[data-state="success"] {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.publicIntakeShell[data-state="success"] .publicIntakeContent { position: relative; z-index: 1; width: min(100%, 860px); }
+.publicIntakeShell[data-state="success"] .publicIntakeClinic { display: none; }
+.publicIntakeShell[data-state="success"] .publicIntakeCornerDecoration { position: absolute; z-index: 0; top: 0; right: 0; display: block; width: min(25vw, 250px); height: auto; pointer-events: none; }
+
+@media (max-width: 600px) {
+  .publicIntakeShell[data-state="success"] { padding-top: max(18px, env(safe-area-inset-top)); padding-right: max(16px, env(safe-area-inset-right)); padding-left: max(16px, env(safe-area-inset-left)); }
+  .publicIntakeShell[data-state="success"] .publicIntakeCornerDecoration { display: none; }
+  .publicIntakeConfirmation { margin-top: 0; padding: 4px 0 70px; }
+  .publicIntakeSuccessIllustration { width: min(100%, 280px); margin-bottom: 10px; }
+  .publicIntakeConfirmation h2 { max-width: 100%; margin-bottom: 12px; font-size: clamp(26px, 7vw, 32px); line-height: 1.16; letter-spacing: -.03em; }
+  .publicIntakeConfirmation p { font-size: clamp(15px, 4vw, 17px); line-height: 1.48; }
+  .publicIntakeNextStep { grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 12px; min-height: 0; margin-top: 22px; border-radius: 16px; padding: 14px; }
+  .publicIntakeInfoIcon { width: 48px; height: 48px; }
+  .publicIntakeNextStep h3 { margin-bottom: 5px; font-size: clamp(17px, 4.6vw, 20px); }
+  .publicIntakeNextStep p { font-size: clamp(14px, 3.7vw, 16px); line-height: 1.48; }
+  .publicIntakeThankYou { gap: 6px; margin-top: 22px; }
+  .publicIntakeThankYouDivider { grid-template-columns: 1fr 54px 1fr; gap: 10px; }
+  .publicIntakeThankYouDivider img { width: 54px; height: 54px; }
+  .publicIntakeThankYou h3 { font-size: clamp(26px, 7vw, 32px); }
+  .publicIntakeThankYou p { font-size: clamp(14px, 3.7vw, 16px); }
+  .publicIntakeWaves { height: 74px; }
+}
+
+@media (max-width: 360px) {
+  .publicIntakeNextStep { grid-template-columns: 42px minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .publicIntakeInfoIcon { width: 42px; height: 42px; }
+  .publicIntakeThankYouDivider { grid-template-columns: 1fr 48px 1fr; gap: 8px; }
+  .publicIntakeThankYouDivider img { width: 48px; height: 48px; }
+}
+
+.publicIntakeDialog {
+  width: min(100% - 32px, 440px);
+  margin: auto;
+  border: 1px solid #e1e5ed;
+  border-radius: 18px;
+  padding: 30px;
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow: 0 24px 72px rgba(17, 24, 39, .2);
+  text-align: center;
+}
+
+.publicIntakeDialog::backdrop { background: rgba(17, 24, 39, .42); backdrop-filter: blur(3px); }
+
+.publicIntakeDialog h2 {
+  margin: 12px 0 8px;
+  color: var(--ink);
+  font-family: "Open Sans", "Noto Sans Devanagari", ui-sans-serif, system-ui, sans-serif;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.publicIntakeDialog > p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+.publicIntakeDialogSpinner {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 2px auto 16px;
+  border: 4px solid rgba(84, 72, 238, .15);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: publicIntakeSpin .8s linear infinite;
+}
+
+@keyframes publicIntakeSpin { to { transform: rotate(360deg); } }
+
+@media (max-width: 760px) {
+  .publicIntakeShell {
+    padding: max(23px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+    background: #ffffff;
+  }
+  .publicIntakeContent { width: 100%; }
+  .publicIntakeClinic { gap: 12px; margin-bottom: 22px; }
+  .publicIntakeLogo { width: 56px; height: 56px; flex-basis: 56px; border-radius: 13px; }
+  .publicIntakeClinicDivider { width: 2px; height: 48px; flex-basis: 2px; }
+  .publicIntakeClinic h2 { font-size: clamp(18px, 5vw, 23px); }
+  .publicIntakeHero { min-height: 176px; margin-bottom: 23px; border-radius: 24px; }
+  .publicIntakeHeroCopy { width: 69%; padding: 25px 19px 23px; }
+  .publicIntakeHero h1 { max-width: 270px; margin-bottom: 8px; font-size: clamp(25px, 6.4vw, 32px); line-height: 1.12; }
+  .publicIntakeHeroCopy > span { width: 64px; height: 6px; margin-top: 9px; }
+  .publicIntakeHeroArt { top: -12px; width: 42%; }
+  .publicIntakeMessage { margin-bottom: 15px; border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  .publicIntakeFormCard { gap: 17px; border: 0; border-radius: 0; padding: 0; background: transparent; box-shadow: none; }
+  .publicIntakeField { gap: 5px; }
+  .publicIntakeField > span { font-size: clamp(13px, 3.8vw, 15px); line-height: 1.35; }
+  .publicIntakeInputControl { min-height: 48px; gap: 7px; border-radius: 11px; padding: 0 9px; }
+  .publicIntakeFieldIcon { width: 29px; height: 29px; flex-basis: 29px; }
+  .publicIntakeField input,
+  .publicIntakeField select { font-size: 14px; }
+  .publicIntakeField select { padding-right: 20px; background-position: right 1px center; }
+  .publicIntakeGrid { gap: 10px; }
+  .publicIntakeEmergency legend { margin-bottom: 12px; font-size: clamp(13px, 3.5vw, 16px); line-height: 1.4; }
+  .publicIntakeEmergency legend small { font-size: .9em; }
+  .publicIntakeEmergencySection { gap: 11px; }
+  .publicIntakeEmergencyFields { gap: 15px; }
+  .publicIntakeEmergencyGrid { gap: 10px; }
+  .publicIntakeEmergencyGrid .publicIntakeField > span { font-size: clamp(13px, 3.45vw, 16px); }
+  .publicIntakeEmergencyGrid .publicIntakeInputControl { min-height: 46px; gap: 5px; padding: 0 7px; }
+  .publicIntakeEmergencyGrid .publicIntakeFieldIcon { width: 25px; height: 25px; flex-basis: 25px; }
+  .publicIntakeEmergencyGrid .publicIntakeField input { font-size: 14px; }
+  .publicIntakeSubmit { min-height: 56px; gap: 11px; border-radius: 15px; font-size: 17px; }
+  .publicIntakeSubmit svg { width: 27px; height: 27px; }
+  .publicIntakeFormFooter { gap: 9px; margin-top: 14px; font-size: 14px; }
+  .publicIntakeFormFooter svg { width: 28px; height: 32px; flex-basis: 28px; }
+  .publicIntakeFormWaves { display: none; }
+}
+
+@media (max-width: 380px) {
+  .publicIntakeShell { padding-right: 15px; padding-left: 15px; }
+  .publicIntakeClinic { gap: 9px; }
+  .publicIntakeLogo { width: 50px; height: 50px; flex-basis: 50px; }
+  .publicIntakeClinicDivider { height: 43px; }
+  .publicIntakeHero { min-height: 166px; }
+  .publicIntakeHeroCopy { padding-right: 11px; padding-left: 15px; }
+  .publicIntakeHero h1 { font-size: 25px; }
+  .publicIntakeGrid { gap: 7px; }
+  .publicIntakeInputControl { min-height: 44px; gap: 5px; padding: 0 7px; }
+  .publicIntakeFieldIcon { width: 25px; height: 25px; flex-basis: 25px; }
+  .publicIntakeEmergencyGrid .publicIntakeInputControl { gap: 3px; padding: 0 5px; }
+  .publicIntakeEmergencyGrid .publicIntakeFieldIcon { width: 21px; height: 21px; flex-basis: 21px; }
+  .publicIntakeField input,
+  .publicIntakeField select { font-size: 14px; }
+  .publicIntakeEmergencyGrid .publicIntakeField input { font-size: 12px; }
+  .publicIntakeField select { padding-right: 18px; background-position: right 0 center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  .publicIntakeDialogSpinner { animation: none; }
+}

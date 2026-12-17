@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dentmitra-api-cloudfare-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-25",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "CONTROL_DB",
+      "database_name": "dentmitra-control-cloudfare-staging",
+      "database_id": "55ac8b32-9c22-46c5-ab05-45988adff79f",
+      "migrations_dir": "migrations/control"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "PRIVATE_BUCKET",
+      "bucket_name": "dentmitra-private-cloudfare-staging"
+    },
+    {
+      "binding": "DENTAL_OS_RELEASES",
+      "bucket_name": "dentmitra-dental-os-releases-cloudfare-staging"
+    },
+    {
+      "binding": "DENTAL_OS_ARTWORK",
+      "bucket_name": "dentmitra-dental-os-artwork-cloudfare-staging"
+    },
+    {
+      "binding": "DENTAL_OS_APP_DISTRIBUTION",
+      "bucket_name": "dental-app-distribution"
+    },
+    {
+      "binding": "DENTAL_OS_DISTRIBUTION",
+      "bucket_name": "dental-os-distribution"
+    }
+  ],
+  "vars": {
+    "APP_ENV": "cloudfare-staging",
+    "FIREBASE_PROJECT_ID": "dental-managemetn-staging",
+    "FIREBASE_WEB_API_KEY": "AIzaSyDA9f3oRA07zV4YdtF7P7ZUVY6iScEku1c",
+    "ALLOWED_ORIGINS": "https://cloudfare-dental-saas-staging.firebaseapp.com,https://cloudfare-dental-saas-staging.web.app,https://cloudfare-dental-super-admin-staging.firebaseapp.com,https://cloudfare-dental-super-admin-staging.web.app,http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001,http://localhost:3002,http://127.0.0.1:3002,http://localhost:3003,http://127.0.0.1:3003,http://localhost:3004,http://127.0.0.1:3004,http://localhost:3005,http://127.0.0.1:3005,http://localhost:3006,http://127.0.0.1:3006,http://localhost:3100,http://127.0.0.1:3100,http://localhost:3101,http://127.0.0.1:3101,http://192.168.1.141:3003"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "baseline": "f378e64",
+  "source": "c1f6f896716c77647e45206b0ef9ffebd0840a92",
+  "changedPaths": [
+    "apps/platform-worker/operations/dental-os/qa-fixture-core.mjs",
+    "apps/platform-worker/operations/dental-os/qa-fixture-core.test.mjs",
+    "apps/platform-worker/operations/dental-os/qa-fixture.mjs",
+    "tickets/evidence/SYS-0007/ownership-tests.log",
+    "tickets/verification/SYS-0007-dental-os-integration-fixtures.md"
+  ],
+  "workerBusinessAuthSchemaConfigUnchanged": true,
+  "deploymentRequired": false
+}

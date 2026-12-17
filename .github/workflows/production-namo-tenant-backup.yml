@@ -1,0 +1,63 @@
+name: Back up Namo Dental production tenant
+
+on:
+  workflow_dispatch:
+    inputs:
+      credential_preflight_only:
+        description: Check credentials without running the Namo backup
+        required: true
+        default: true
+        type: boolean
+      confirm_production_action:
+        description: Type CHECK-BACKUP-CREDENTIALS-PRODUCTION for preflight only, or BACKUP-AND-RECOVERY-TEST-NAMO-PRODUCTION for the approved proof
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: ${{ (inputs.credential_preflight_only && inputs.confirm_production_action == 'CHECK-BACKUP-CREDENTIALS-PRODUCTION') || (!inputs.credential_preflight_only && inputs.confirm_production_action == 'BACKUP-AND-RECOVERY-TEST-NAMO-PRODUCTION') }}
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: sajilo-dental-production-namo-backup
+      cancel-in-progress: false
+    env:
+      BACKUP_ENVIRONMENT: production
+      CLOUDFLARE_ACCOUNT_ID: "03453ad990acaaa56336e5851e24f490"
+      CONTROL_D1_DATABASE_ID: "ea1fe4aa-5012-492c-859a-1eb7c68b186a"
+      BACKUP_D1_API_TOKEN: ${{ secrets.BACKUP_D1_API_TOKEN }}
+      BACKUP_SOURCE_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_SOURCE_R2_ACCESS_KEY_ID }}
+      BACKUP_SOURCE_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SOURCE_R2_SECRET_ACCESS_KEY }}
+      BACKUP_DESTINATION_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_DESTINATION_R2_ACCESS_KEY_ID }}
+      BACKUP_DESTINATION_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_DESTINATION_R2_SECRET_ACCESS_KEY }}
+      BACKUP_ENCRYPTION_KEY_BASE64: ${{ secrets.BACKUP_ENCRYPTION_KEY_BASE64 }}
+      BACKUP_KEY_VERSION: ${{ vars.BACKUP_KEY_VERSION }}
+      BACKUP_SOURCE_R2_BUCKET: ${{ vars.BACKUP_SOURCE_R2_BUCKET }}
+      BACKUP_DESTINATION_R2_BUCKET: ${{ vars.BACKUP_DESTINATION_R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Verify immutable production destination
+        run: |
+          test "$CLOUDFLARE_ACCOUNT_ID" = "03453ad990acaaa56336e5851e24f490"
+          test "$CONTROL_D1_DATABASE_ID" = "ea1fe4aa-5012-492c-859a-1eb7c68b186a"
+          test "$BACKUP_SOURCE_R2_BUCKET" = "sajilo-dental-private-production"
+          test "$BACKUP_DESTINATION_R2_BUCKET" = "sajilo-dental-backups-production"
+          test "$BACKUP_SOURCE_R2_BUCKET" != "$BACKUP_DESTINATION_R2_BUCKET"
+          test "$BACKUP_KEY_VERSION" = "production-v1"
+      - name: Verify separated backup credentials
+        working-directory: apps/platform-worker
+        run: node operations/backup-tenant.mjs --check-access
+      - name: Back up and restore-test only the approved Namo tenant
+        if: ${{ !inputs.credential_preflight_only }}
+        working-directory: apps/platform-worker
+        run: node operations/backup-tenant.mjs cad91dd3-98b5-462e-8c01-5b416fce767e --recovery-drill

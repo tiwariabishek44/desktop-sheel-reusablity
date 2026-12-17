@@ -1,0 +1,54 @@
+name: Provision Sajilo Dental production clinic tenant
+
+on:
+  workflow_dispatch:
+    inputs:
+      tenant_id:
+        description: Production Control D1 tenant UUID to provision
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: sajilo-dental-production-worker-binding-manifest
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CONTROL_D1_DATABASE_ID: ${{ vars.CONTROL_D1_DATABASE_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PROVISIONER_API_TOKEN }}
+      FIREBASE_ADMIN_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_ADMIN_SERVICE_ACCOUNT }}
+      INITIAL_LOGIN_HANDOFF_KEY: ${{ secrets.INITIAL_LOGIN_HANDOFF_KEY }}
+      CLINIC_D1_NAME_PREFIX: sajilo-dental-clinic-prod
+      WRANGLER_CONFIG: wrangler.production.jsonc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: production
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Verify immutable production destination
+        shell: bash
+        run: |
+          test "$CLOUDFLARE_ACCOUNT_ID" = "03453ad990acaaa56336e5851e24f490"
+          test "$CONTROL_D1_DATABASE_ID" = "ea1fe4aa-5012-492c-859a-1eb7c68b186a"
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$FIREBASE_ADMIN_SERVICE_ACCOUNT"
+          test -n "$INITIAL_LOGIN_HANDOFF_KEY"
+      - name: Install provisioner dependencies
+        working-directory: apps/platform-worker
+        run: npm ci
+      - name: Apply additive production Control D1 migrations
+        working-directory: apps/platform-worker
+        run: npm run db:migrate:production
+      - name: Provision Clinic D1, binding, and operator-defined identity
+        working-directory: apps/platform-worker
+        run: node operations/provision-tenant.mjs "${{ inputs.tenant_id }}"
