@@ -1,7 +1,0 @@
-{
-  "name": "company.dental.qr-code.m17",
-  "version": "1.0.5",
-  "private": true,
-  "type": "module",
-  "description": "Clinic patient intake link and QR code app for Dental OS."
-}

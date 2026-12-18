@@ -1,9 +1,0 @@
-
- RUN  v5.0.3 /home/master-x/Desktop/fewa_demo/dental-os-m07-backend/apps/platform-worker
-
-
- Test Files  1 passed (1)
-      Tests  15 passed (15)
-   Start at  21:02:51
-   Duration  1.09s (import 51%, transform 41%, tests 5%, worker 2%)
-

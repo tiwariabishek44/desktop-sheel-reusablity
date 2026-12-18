@@ -1,34 +1,9 @@
 {
-  "name": "dentmitra-dental-saas",
+  "name": "desktop-shell-reusability",
+  "version": "0.2.0",
   "private": true,
-  "version": "0.1.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "scripts": {
-    "dev": "npm run dev:local --workspace @dentmitra/clinic-web",
-    "dev:local": "npm run dev:local --workspace @dentmitra/clinic-web",
-    "dev:staging": "npm run dev:staging --workspace @dentmitra/clinic-web",
-    "dev:production": "npm run dev:production --workspace @dentmitra/clinic-web",
-    "worker:dev:local": "npm run dev:local --workspace @dentmitra/platform-worker",
-    "worker:dev:staging": "npm run dev:staging --workspace @dentmitra/platform-worker",
-    "build": "npm run build --workspace @dentmitra/clinic-web",
-    "build:local": "npm run build:local --workspace @dentmitra/clinic-web",
-    "build:staging": "npm run build:staging --workspace @dentmitra/clinic-web",
-    "build:production": "npm run build:production --workspace @dentmitra/clinic-web",
-    "start:local": "npm run start:local --workspace @dentmitra/clinic-web",
-    "start:staging": "npm run start:staging --workspace @dentmitra/clinic-web",
-    "start:production": "npm run start:production --workspace @dentmitra/clinic-web",
-    "typecheck": "npm run typecheck --workspace @dentmitra/clinic-web && npm run check --workspace @dentmitra/platform-worker",
-    "lint": "npm run lint --workspace @dentmitra/clinic-web",
-    "test": "npm test --workspace @dentmitra/clinic-web && npm test --workspace @dentmitra/platform-worker",
-    "test:local": "bash operations/scripts/test-local.sh",
-    "test:staging": "bash operations/scripts/staging-api-acceptance.sh"
-  },
-  "overrides": {
-    "@grpc/grpc-js": "1.14.5",
-    "postcss": "8.5.28",
-    "uuid": "11.1.1"
-  }
+  "type": "module",
+  "description": "M02 domain-independent desktop shell, prepared for the React/TypeScript migration in M03.",
+  "engines": { "node": ">=20" },
+  "scripts": {"dev":"node tools/serve.mjs","test":"node --test tests/*.test.js","check":"node tools/check.mjs","build":"node tools/build.mjs","preview":"node tools/serve.mjs --dist"}
 }

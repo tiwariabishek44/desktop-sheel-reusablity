@@ -1,7 +1,0 @@
-repository=Business-It-Partners/abcd-repo
-branch=browser-version
-commit=e953ffc1b2fa9040896c5c5bc654235ab2eda16f
-source-target=browser-version
-source-state=published and clean at recorded commit
-downstream-patch=production-connected-runtime (environment-neutral Firebase and clinic service messages)
-staging-reconciliation=keeps the first-paint startup splash fix, sign-in fullscreen exit control, and all-status appointment date totals

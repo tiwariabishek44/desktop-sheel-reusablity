@@ -1,7 +1,0 @@
-.paymentForm { gap: 1rem; }
-.lockedSupplier { min-height: var(--control-h); display: flex; align-items: center; padding: 0 var(--sp-3); border: 1px solid var(--line-strong); color: var(--ink-1); background: var(--surface-alt); font-size: var(--fs-14); font-weight: var(--fw-medium); }
-.submitButton { margin-top: .2rem; padding-top: .8rem; border-top: 1px solid var(--line); }
-
-@media (max-width: 580px) {
-  .paymentForm :global(.fieldPair) { grid-template-columns: 1fr; }
-}
