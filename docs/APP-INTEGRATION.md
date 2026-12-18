@@ -1,0 +1,58 @@
+# Integrating apps
+
+The shell is a generic host; application functionality belongs to the consuming project. Import `DesktopWorkspace` with the preserved CSS and supply an array of `AppDefinition` objects.
+
+```tsx
+import { DesktopWorkspace } from './shell/DesktopWorkspace';
+import { defineApplications } from './shell/registry';
+import type { AppProps } from './shell/types';
+import './shell/styles.css';
+
+function Example({ isVisible }: AppProps) {
+  return <section className="demo-app"><h2>Example</h2>
+    <p>{isVisible ? 'Visible' : 'Hidden'}</p>
+  </section>;
+}
+
+const applications = defineApplications([
+  { id: 'example', title: 'Example', glyph: 'E', component: Example },
+]);
+
+export function ProjectWorkspace() {
+  return <DesktopWorkspace applications={applications}/>;
+}
+```
+
+- **id:** unique lowercase slug; this is the hash-route and single-instance window ID.
+- **title:** readable app title shown in its window, dock and explorer.
+- **glyph/icon:** text glyph or local `assets/dock/<slug>.webp` in the public directory.
+- **component:** trusted locally compiled React component accepting `AppProps`.
+
+App components receive `appId`, `isActive`, `isVisible` and `registerCloseGuard`. They can pause costly effects when hidden without losing state. React effect cleanup runs on unmount/close.
+
+## Unsaved changes
+
+```tsx
+import { useLayoutEffect } from 'react';
+import type { AppProps } from './shell/types';
+
+function Editor({ registerCloseGuard }: AppProps) {
+  // Replace this with a real dirty-state flag.
+  const dirty = false;
+  useLayoutEffect(
+    () => registerCloseGuard(() => !dirty),
+    [registerCloseGuard, dirty],
+  );
+  return <section>Editor</section>;
+}
+```
+
+Return false to request confirmation before closing. Registration is scoped to one window and its cleanup is automatic when the hook unmounts. The guard only covers a workspace window close, not a browser tab close or reload; apps requiring persistence need their own project storage strategy and navigation policy.
+
+## Boundaries
+
+- The host handles the dock, explorer, window lifecycle, z-order, drag, resize, minimize/maximize, fullscreen and hash navigation.
+- Apps handle data, permissions, forms and service calls in their consuming project.
+- The registry does not download arbitrary scripts, iframes or remote executable packages.
+- React components are trusted peers in the same page, not security-isolated processes.
+- Branding, theme presets, selective dock pins, plugin distribution and advanced window policies are separate future work, not M03 requirements.

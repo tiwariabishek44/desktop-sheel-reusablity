@@ -2646,4 +2646,3 @@ function toEnglishNumerals(text) {
 //#endregion
 export { CALENDAR_DATA, FIRST_DAY_OF_MONTH, LOCALE, MAX_BS_YEAR, MIN_BS_YEAR, NEPALI_DAYS, NEPALI_MONTHS, NepaliDate, adToBs, adToBsString, addDays, addMonths, bsToAd, bsToAdString, daysBetween, endOfWeek, formatDate, getMonthData, getTodayBs, isAfter, isBefore, isBetween, isSameDay, isSameMonth, isValidDate, isValidDateString, parseDateString, parseNepaliDate, startOfWeek, toEnglishNumerals, toNepaliNumerals };
 
-//# sourceMappingURL=index.js.map

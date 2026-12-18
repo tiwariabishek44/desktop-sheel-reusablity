@@ -1,5 +1,7 @@
 # M03 — Vite + React + TypeScript Migration Preparation
 
+> Historical preparation plan from M02. See [M03-status.md](M03-status.md) for implementation and validation evidence.
+
 This milestone will migrate the extracted M02 implementation, not the retired Next.js frontend. M02 has no external packages, enabling a safe, portable baseline that can be built and tested without a package registry.
 
 ## Planned stack

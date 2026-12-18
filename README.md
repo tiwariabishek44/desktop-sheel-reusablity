@@ -1,38 +1,52 @@
 # Desktop Shell Reusability
 
-Standalone desktop-style frontend foundation, extracted from the original Browser Edition. **M02** deliberately keeps the working HTML/CSS/JavaScript baseline; **M03** will port the shell into Vite + React + TypeScript using the same visual design and behavior.
+A reusable, backend-independent **Vite + React + TypeScript** desktop workspace. This is the M03 migration of the M02 desktop shell, preserving the visual layout and familiar dock, application explorer, widgets and independent application windows. No Dental SaaS code, backend, login, database, Firebase configuration, or inherited workflows are part of this source tree.
 
-## Run
+## Run locally
 
-Requires Node.js 20 or newer. No environment variables, server-side application, database, account or external dependencies are required.
+Node.js 20.19+ (20.x) or 22.12+ is required.
 
 ```sh
 npm ci
-npm run dev          # http://127.0.0.1:4282
-npm run check        # syntax and runtime coupling checks
-npm test             # pure window-state and app tests
-npm run build        # dist/ static output
-npm run preview      # serve dist/ locally
+npm run dev          # http://127.0.0.1:5173
+npm run check        # strict TypeScript, ESLint and standalone boundary check
+npm test             # reducer, geometry, registry, component and calendar tests
+npm run build        # production static dist/
+npm run preview      # http://127.0.0.1:4173
 ```
 
-Copy `dist/` to a conventional static host to serve the M02 preview. Serve relative files with correct MIME types; hash navigation requires no server-side SPA rewrite. The local server provides a strict preview CSP and refuses non-static paths. Apply equivalent production headers on your hosting provider.
+For real browser testing: `npx playwright install chromium`, then `npm run build && npm run test:browser`. On Linux, install the browser's system dependencies if necessary. An existing compatible binary may be selected with `CHROMIUM_PATH=/path/to/chromium npm run test:browser`.
 
-## Structure
+## Code structure
 
-- `index.html` and `src/shell/styles.css` — the preserved glass-style desktop layout, dock, widgets, window frames and controls, with neutral branding.
-- `src/shell/desktop.js` — DOM adapter for shell, registry, dock, explorer, window frame and lifecycle; the adapter is temporary until M03.
-- `src/shell/window-state.js` — pure window state transitions; reuse as a React reducer.
-- `src/shell/window-geometry.js` — preserved pointer drag and eight-edge resize behavior.
-- `src/shell/widgets.js` — local status, time and original calendars.
-- `src/apps/registry.js` — trusted local first-party demo registrations (Notes, Calendar, Calculator).
-- `src/shell/contracts.d.ts` — transitional TypeScript boundary for the React migration.
-- `tests/` — dependency-free test suite.
-- `docs/` — M02 evidence and M03 migration plan.
+```text
+src/
+  main.tsx                  # React entry point
+  shell/
+    DesktopWorkspace.tsx     # reusable shell host + lifecycle / routing
+    types.ts                 # app and window contracts
+    registry.ts              # trusted local registration validation
+    windowReducer.ts         # pure typed state transitions
+    windowGeometry.ts        # pure movement/resize calculations
+    hooks/                   # browser status, fullscreen, pointer lifecycle
+    components/              # StatusBar, DesktopWidgets, Dock, AppExplorer, WindowFrame
+    styles.css               # preserved M02 stylesheet
+  apps/                      # first-party Notes, Calendar, Calculator demos
+    registry.ts              # apps supplied to DesktopWorkspace
+  vendor/                    # retained local BS calendar library + license
+public/assets/               # original local wallpaper and dock assets
+tests/                       # unit/component and Playwright browser checks
+docs/                        # milestone status and hosting/extension instructions
+```
 
-All examples run in browser memory; no records or changes go to an API. One window per app; minimized windows remain mounted. Closing disposes the app. Notes has an unsaved-work guard. This project does not accept remote or untrusted executable app packages, and it does not promise security isolation among trusted local apps.
+## Reuse in another frontend
 
-## Scope and status
+Add a locally compiled React component and register it in `src/apps/registry.ts`. Each app runs inside a generic window; the shell has no dependency on app-specific data models or services. A minimized or Home-hidden application stays mounted and keeps its state. Closing unmounts it, running React cleanup effects. See [the integration guide](docs/APP-INTEGRATION.md) for the typed app contract and unsaved-work protection.
 
-The prepared standalone tree has no inherited operational workflows, domain backend, tenant data, sign-in, production configuration, or credential dependencies. The approved target is `m02-standalone-shell`, a separate branch created from a clean replacement tree. GitHub write access has been verified after the owner installed the connector on the personal repository. Temporary repository-wide Actions disablement must be confirmed in GitHub Settings; removing workflows from this branch does not alter scheduled workflows on the default branch. Do not enable deployment jobs or merge without explicit review.
+These are trusted first-party components, not an untrusted plugin sandbox. Add future project-specific API/authentication adapters to that project's app layer, not the shell.
 
-M02 code and static output checks pass; browser screenshots and interactive QA remain pending because the available environment cannot launch Chromium. Vite/React/TypeScript runtime conversion is M03. Existing wallpaper and calendar/calculator icon assets came from the source copy; confirm asset reuse rights before wider publication. The bundled calendar library retains its original license.
+## Conventional hosting
+
+Build with `npm run build` and upload the **contents** of `dist/` to your static web root (e.g. a Hostinger public_html folder). Relative Vite asset paths support both root and subdirectory hosting; hash navigation needs no SPA rewrite. No Node runtime, Firebase Hosting, secrets, external CDNs, or production backend is required by this standalone shell. See [hosting instructions](docs/HOSTING.md).
+
+Repository Actions were disabled by the owner. This branch includes no workflow definitions. Original `main` retains prior history; do not enable workflows or merge into it without review. Existing wallpaper/icon reuse rights should be confirmed before external distribution. The retained BS calendar library includes its original license.

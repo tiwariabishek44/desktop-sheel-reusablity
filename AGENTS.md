@@ -1,10 +1,10 @@
 # Standalone Desktop Shell — Project Instructions
 
-This repository's standalone branch contains a reusable desktop frontend, not a business management system. Keep shell and app boundaries independent and use first-party, trusted components only.
+This is a reusable desktop frontend, not a business management system. Keep shell and app boundaries independent and use trusted first-party React components.
 
-- Preserve the desktop layout, dock, explorer, window lifecycle/geometry, and generic widgets unless the owner requests a design change.
-- Use local dummy state in examples. Never connect to an existing clinic or production API, use production credentials, copy real patient data, or publish any inherited backend or configuration.
-- M02 is the dependency-free extraction baseline. M03 implements Vite + React + TypeScript. See `docs/M03-migration-plan.md`.
-- Validate changes with `npm ci`, `npm run check`, `npm test`, `npm run build`, and browser smoke testing when available.
-- Do not run or restore inherited operational workflow definitions. Future CI must be validation-only, without deployment or secrets.
-- Ask the owner to confirm the target before pushing a new milestone, creating/merging a pull request, or deploying. Never modify the original source project.
+- Preserve the desktop layout, dock, explorer, window lifecycle/geometry, and widgets unless the owner requests a design change.
+- Use local dummy state in examples. Never connect to an existing clinic or production API, use production credentials, copy real patient data, or publish inherited backend/configuration.
+- M02 is the dependency-free extraction baseline. M03 migrates it to Vite, React and strict TypeScript. Preserve the original M02 branch.
+- Validate changes using npm ci, npm run check, npm test, npm run build, and npm run test:browser with a compatible Chromium installation.
+- Do not run or restore inherited operational workflows. Future CI must be validation-only without deployment/secrets and explicitly approved.
+- Ask the owner to confirm the target before publishing a new milestone, creating/merging a pull request or deploying. Never modify the original source project.
