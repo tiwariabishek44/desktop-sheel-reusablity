@@ -1,0 +1,28 @@
+.task-board{height:100%;padding:24px;display:flex;flex-direction:column;gap:18px;overflow:auto;background:#f8fafb;color:#24343c;font-family:inherit}
+.task-board-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.task-board-header h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.task-board-header p{margin:5px 0 0;font-size:13px;color:#62737c}
+.task-board-nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.task-board button{border:1px solid #d0d9dd;border-radius:7px;background:#fff;padding:8px 12px;font:inherit;font-size:13px;color:#314149}
+.task-board button:disabled{opacity:.42;cursor:default}
+.task-board button:hover:not(:disabled){background:#edf4f5}
+.task-list,.task-editor{border:1px solid #dce3e6;background:#fff;border-radius:11px}
+.task-row{display:flex;align-items:center;gap:12px;padding:8px 15px;border-bottom:1px solid #edf0f2}
+.task-row:last-child{border-bottom:0}
+.task-row input{width:17px;height:17px;accent-color:#13778a;flex-shrink:0}
+.task-board .task-open{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 7px;flex:1;text-align:left;border:0;font-weight:600}
+.task-open small{display:inline-block;font-size:11px;color:#966526;margin-left:9px;font-weight:500}
+.task-editor{display:grid;padding:18px;gap:10px}
+.task-detail-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.task-detail-header h3{margin:0;font-size:16px}
+.task-state{font-size:12px;color:#675d30;background:#f7eed6;padding:4px 8px;border-radius:5px}
+.task-state.done{background:#e8f4e9;color:#366a49}
+.task-editor label{font-size:12px;font-weight:650}
+.task-editor input,.task-editor textarea{padding:10px;border:1px solid #d0d9dd;border-radius:7px;font:inherit;font-size:14px;min-width:0;color:#24343c;background:#fff}
+.task-editor textarea{min-height:92px;resize:vertical}
+.task-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.task-board .task-save{background:#13778a;color:white;border-color:#13778a}
+.task-board .task-save:hover:not(:disabled){background:#0d6677}
+.task-actions [role=status]{font-size:12px;color:#62737c}
+.task-footer{font-size:12px;color:#62737c;margin-top:auto}
+@media(max-width:550px){.task-board{padding:14px}.task-board-header{flex-wrap:wrap}.task-board-nav{justify-content:flex-start}.task-editor{padding:12px}}

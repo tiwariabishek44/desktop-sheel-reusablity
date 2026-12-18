@@ -1,0 +1,52 @@
+import {test,expect} from '@playwright/test';
+import type {Page} from '@playwright/test';
+const url='http://127.0.0.1:4175/';
+const dock=(page:Page,id:string)=>page.locator('#app-dock [data-app-id="'+id+'"]');
+const frame=(page:Page,id:string)=>page.locator('.app-window[data-app-id="'+id+'"]');
+test('loads independent application chunks only when launched',async({page})=>{
+  const requests:string[]=[],errors:string[]=[];
+  page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(url);await expect(page).toHaveTitle('Integration Workspace');
+  await page.getByRole('button',{name:'Explore apps'}).click();
+  await expect(page.locator('.app-explorer-card')).toHaveCount(3);
+  expect(requests.filter(r=>/\/(TaskBoard|Notes|Calculator)-[^/]+\.js$/.test(r))).toEqual([]);
+  await page.locator('#app-explorer-dialog').getByRole('button',{name:'Open Task Board'}).click();
+  await expect(frame(page,'task-board').getByText('Outline next project')).toBeVisible();
+  expect(requests.some(r=>/\/TaskBoard-[^/]+\.js$/.test(r))).toBe(true);
+  expect(requests.some(r=>/\/(Notes|Calculator)-[^/]+\.js$/.test(r))).toBe(false);
+  await dock(page,'notes').click();await expect(frame(page,'notes').getByRole('textbox')).toBeVisible();
+  expect(requests.some(r=>/\/Notes-[^/]+\.js$/.test(r))).toBe(true);
+  expect(requests.every(r=>r.startsWith(url))).toBe(true);expect(errors).toEqual([]);
+});
+test('app-owned navigation, drafts, minimize/home retention, and close guard',async({page})=>{
+  await page.goto(url);await dock(page,'task-board').click();const app=frame(page,'task-board');
+  await app.getByRole('button',{name:'Outline next project'}).click();
+  await app.getByRole('textbox',{name:'Title'}).fill('Updated title');
+  await expect(page).toHaveURL(/#app\/task-board$/);
+  await app.getByRole('button',{name:'Previous task view'}).click();await expect(app.getByText('Unsaved')).toBeVisible();
+  await app.getByRole('button',{name:'Next task view'}).click();await expect(app.getByRole('textbox',{name:'Title'})).toHaveValue('Updated title');
+  await app.getByRole('button',{name:'Minimize Task Board'}).click();await dock(page,'task-board').click();
+  await expect(app.getByRole('textbox',{name:'Title'})).toHaveValue('Updated title');
+  await page.getByRole('link',{name:'Workspace home'}).click();await dock(page,'notes').click();await dock(page,'task-board').click();
+  await expect(app.getByRole('textbox',{name:'Title'})).toHaveValue('Updated title');
+  await app.getByRole('button',{name:'Save changes'}).click();await expect(app.getByRole('status')).toHaveText('No unsaved changes');
+  await app.getByRole('textbox',{name:'Title'}).fill('Discard me');await app.getByRole('button',{name:'Discard changes'}).click();
+  await expect(app.getByRole('textbox',{name:'Title'})).toHaveValue('Updated title');
+  await app.getByRole('textbox',{name:'Notes'}).fill('Draft');
+  page.once('dialog',d=>d.dismiss());await app.getByRole('button',{name:'Close Task Board'}).click();await expect(app).toBeVisible();
+  page.once('dialog',d=>d.accept());await app.getByRole('button',{name:'Close Task Board'}).click();await expect(app).toHaveCount(0);
+  await dock(page,'task-board').click();await expect(app.getByRole('button',{name:'Outline next project'})).toBeVisible();
+});
+test('failed module chunk does not prevent another app from opening',async({page})=>{
+  await page.route('**/TaskBoard-*.js',r=>r.abort());
+  await page.goto(url);await dock(page,'task-board').click();
+  await expect(frame(page,'task-board').getByRole('alert')).toContainText('Unable to open Task Board');
+  await dock(page,'notes').click();await expect(frame(page,'notes').getByRole('textbox')).toBeVisible();
+});
+test('reference app fits mobile viewport',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto(url);await dock(page,'task-board').click();
+  const app=frame(page,'task-board');await app.getByRole('button',{name:'Outline next project'}).click();
+  await expect(app.getByRole('textbox',{name:'Title'})).toBeVisible();const b=await app.boundingBox();
+  expect(b).not.toBeNull();expect(b!.x).toBeGreaterThanOrEqual(0);expect(b!.x+b!.width).toBeLessThanOrEqual(391);
+  await app.getByRole('button',{name:'Close Task Board'}).click();await expect(app).toHaveCount(0);
+});

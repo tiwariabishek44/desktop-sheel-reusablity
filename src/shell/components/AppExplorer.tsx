@@ -17,7 +17,7 @@ export function AppExplorer({apps,open,onClose,onOpen,branding,style}:{apps:read
         <button className="app-explorer-close" id="app-explorer-close" type="button" aria-label="Close Explore apps" title="Close" onClick={onClose}>×</button>
       </header>
       <div className="app-explorer-grid" id="app-explorer-grid" role="list" aria-label="Available apps">
-        {apps.map(app=><button key={app.id} className="app-explorer-card" type="button" aria-label={'Open '+app.title} title={'Open '+app.title} onClick={()=>{onClose();onOpen(app.id);}}><AppArtwork app={app}/><span>{app.title}</span></button>)}
+        {apps.map(app=><button key={app.id} className="app-explorer-card" type="button" aria-label={'Open '+app.title} aria-description={app.description} title={'Open '+app.title} onClick={()=>{onClose();onOpen(app.id);}}><AppArtwork app={app}/><span>{app.title}</span></button>)}
       </div>
       <p className="app-explorer-empty" id="app-explorer-empty" hidden={apps.length>0}>No applications available.</p>
     </section>

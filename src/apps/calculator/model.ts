@@ -1,9 +1,6 @@
-import './demo.css';
-import { useReducer } from 'react';
-
 const operators = ['+', '−', '×', '÷'] as const;
 type Operator = typeof operators[number];
-const isOperator = (key: string): key is Operator => operators.some(o => o === key);
+export const isOperator = (key: string): key is Operator => operators.some(o => o === key);
 export function calculate(a: number, operator: Operator, b: number): number {
   switch (operator) { case '+': return a+b; case '−': return a-b; case '×': return a*b; case '÷': return b === 0 ? NaN : a/b; }
 }
@@ -32,12 +29,4 @@ export function calculatorReducer(s: CalculatorState, key: string): CalculatorSt
   }
   if (key === '=' && s.operator) return {...initialCalculator,value:result(s),reset:true};
   return s;
-}
-export function Calculator() {
-  const [state, press] = useReducer(calculatorReducer, initialCalculator);
-  return <section className="demo-app calc-app">
-    <output className="calc-display" aria-live="polite">{state.value}</output>
-    <div className="calc-grid">{['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','←','='].map(key =>
-      <button type="button" key={key} className={'calc-key'+(isOperator(key)?' operator':key==='='?' equals':'')} onClick={() => press(key)}>{key}</button>)}</div>
-  </section>;
 }

@@ -1,15 +1,15 @@
-import { defineApplications } from '../shell/registry';
+import { defineApplications } from '../shell';
 import type { WorkspaceConfig } from '../shell/config';
-import { Notes } from '../apps/Notes';
-import { Calendar } from '../apps/Calendar';
-import { Calculator } from '../apps/Calculator';
+import { notesApp } from '../apps/notes';
+import { calendarApp } from '../apps/calendar';
+import { calculatorApp } from '../apps/calculator';
 
 /** Neutral second project: the same shell, different app IDs, brand and window policies. */
 export const studioProject = {
   applications: defineApplications([
-    {id:'journal',title:'Journal',glyph:'✎',component:Notes,window:{initialSize:{width:680,height:460},initialPosition:{x:15,y:12}}},
-    {id:'planner',title:'Planner',icon:'assets/dock/calendar.webp',component:Calendar,window:{startMaximized:true}},
-    {id:'numbers',title:'Numbers',icon:'assets/dock/calculator.webp',component:Calculator,
+    {...notesApp,id:'journal',title:'Journal',window:{initialSize:{width:680,height:460},initialPosition:{x:15,y:12}}},
+    {...calendarApp,id:'planner',title:'Planner',window:{startMaximized:true}},
+    {...calculatorApp,id:'numbers',title:'Numbers',
       window:{preset:'compact',initialSize:{width:420,height:480},draggable:false,resizable:false,maximizable:false}},
   ]),
   config: {

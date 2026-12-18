@@ -1,16 +1,12 @@
-import { Component, useCallback, useRef } from 'react';
-import type { CSSProperties, ErrorInfo, ReactNode, RefObject } from 'react';
+import { useCallback, useRef } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import type { ResolvedAppDefinition, CloseGuard, RegisterCloseGuard, WindowInstance } from '../types';
 import { initialWindowStyle } from '../windowPolicy';
 import { useWindowGeometry } from '../hooks/useWindowGeometry';
 import { resizeEdges } from '../windowGeometry';
 
-class AppErrorBoundary extends Component<{children:ReactNode},{failed:boolean}> {
-  state={failed:false};
-  static getDerivedStateFromError() {return {failed:true};}
-  componentDidCatch(error:Error,info:ErrorInfo){console.error('Local application failed',error,info.componentStack);}
-  render(){return this.state.failed?<p className="shell-app-error" role="alert">Application could not be opened.</p>:this.props.children;}
-}
+import { AppContent } from './AppContent';
+
 interface Props {
   app:ResolvedAppDefinition; model:WindowInstance; active:boolean; fullscreen:boolean;
   stageRef:RefObject<HTMLElement|null>; dockRef:RefObject<HTMLElement|null>; desktopRef:RefObject<HTMLElement|null>;
@@ -21,7 +17,6 @@ export function WindowFrame({app,model,active,fullscreen,stageRef,dockRef,deskto
   const ref=useRef<HTMLElement>(null);
   const geometry=useWindowGeometry(ref,stageRef,dockRef,desktopRef,fullscreen,app.window);
   const registerCloseGuard:RegisterCloseGuard=useCallback(guard=>registerGuard(app.id,guard),[app.id,registerGuard]);
-  const App=app.component;
   const placement=typeof app.window.initialPosition==='object'?'relative':app.window.initialPosition;
   const style={...initialWindowStyle(app.window),...geometry.style,zIndex:model.layer,'--window-shift':(placement==='cascade'?model.shift:0)+'px'} as CSSProperties;
   return <section ref={ref} className={'app-window'+(geometry.maximized?' is-maximized':'')+(geometry.fullscreenResized?' is-fullscreen-resized':'')+(geometry.gestureMode==='drag'?' is-dragging':'')+(geometry.gestureMode==='resize'?' is-resizing':'')}
@@ -36,7 +31,7 @@ export function WindowFrame({app,model,active,fullscreen,stageRef,dockRef,deskto
       </div></div>
       <strong className="window-title">{app.title}</strong>
     </header>
-    <div className="window-content"><AppErrorBoundary><App appId={app.id} isActive={active} isVisible={!model.hidden} registerCloseGuard={registerCloseGuard}/></AppErrorBoundary></div>
+    <div className="window-content"><AppContent app={app} appProps={{appId:app.id,isActive:active,isVisible:!model.hidden,registerCloseGuard}}/></div>
     {app.window.resizable&&resizeEdges.map(edge=><div key={edge} className={'window-resize-handle window-resize-'+edge} data-edge={edge} aria-hidden="true" {...geometry.resizeHandlers(edge)}/>)}
   </section>;
 }

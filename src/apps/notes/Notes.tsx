@@ -1,12 +1,13 @@
-import './demo.css';
-import { useLayoutEffect, useState } from 'react';
-import type { AppProps } from '../shell/types';
+import '../shared/demo.css';
+import { useState } from 'react';
+import { useAppCloseGuard } from '../../shell';
+import type { AppProps } from '../../shell';
 
-export function Notes({ registerCloseGuard }: AppProps) {
+export default function Notes({ registerCloseGuard }: AppProps) {
   const [value, setValue] = useState('');
   const [saved, setSaved] = useState('');
   const [status, setStatus] = useState('Local demo — nothing is sent to a server.');
-  useLayoutEffect(() => registerCloseGuard(() => value === saved), [value, saved, registerCloseGuard]);
+  useAppCloseGuard(registerCloseGuard,value===saved);
   return <section className="demo-app">
     <h2>Notes</h2>
     <textarea placeholder="Write a note…" aria-label="Note" value={value}

@@ -11,16 +11,25 @@ export interface AppProps {
   readonly isVisible: boolean;
   readonly registerCloseGuard: RegisterCloseGuard;
 }
-export interface AppDefinition {
+/** Module loaders must reference trusted locally bundled components (literal dynamic imports). */
+export type AppModule = { readonly default: ComponentType<AppProps> };
+export type AppLoader = () => Promise<AppModule>;
+export interface AppMetadata {
   readonly id: string;
   readonly title: string;
-  readonly component: ComponentType<AppProps>;
+  readonly description?: string;
+  readonly category?: string;
+  readonly version?: string;
   /** Local path, relative to the Vite public directory. */
   readonly icon?: string;
   readonly glyph?: string;
   readonly window?: WindowOptions;
 }
-export interface ResolvedAppDefinition extends AppDefinition { readonly window: WindowPolicy }
+export type AppDefinition = AppMetadata & (
+  | { readonly component: ComponentType<AppProps>; readonly load?: never }
+  | { readonly load: AppLoader; readonly component?: never }
+);
+export type ResolvedAppDefinition = AppDefinition & { readonly window: WindowPolicy };
 export interface WindowInstance {
   readonly id: string;
   readonly hidden: boolean;

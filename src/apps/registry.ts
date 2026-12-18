@@ -1,10 +1,7 @@
-import { defineApplications } from '../shell/registry';
-import { Notes } from './Notes';
-import { Calendar } from './Calendar';
-import { Calculator } from './Calculator';
+import { defineApplications } from '../shell';
+import { notesApp } from './notes';
+import { calendarApp } from './calendar';
+import { calculatorApp } from './calculator';
 
-export const applications = defineApplications([
-  { id: 'notes', title: 'Notes', glyph: '✎', component: Notes },
-  { id: 'calendar', title: 'Calendar', icon: 'assets/dock/calendar.webp', component: Calendar },
-  { id: 'calculator', title: 'Calculator', icon: 'assets/dock/calculator.webp', component: Calculator, window: { preset: 'compact' } },
-]);
+/** Project-level composition: importing manifests does not load application views. */
+export const applications=defineApplications([notesApp,calendarApp,calculatorApp]);

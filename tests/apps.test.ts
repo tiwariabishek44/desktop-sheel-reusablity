@@ -1,11 +1,11 @@
 import { describe,expect,it } from 'vitest';
 import { defineApplications } from '../src/shell/registry';
 import { applications } from '../src/apps/registry';
-import { calculate,calculatorReducer,initialCalculator } from '../src/apps/Calculator';
+import { calculate,calculatorReducer,initialCalculator } from '../src/apps/calculator/model';
 describe('local app registry',()=>{
   it('provides the three typed, frozen local apps',()=>{
     expect(applications.map(a=>a.id)).toEqual(['notes','calendar','calculator']);
-    expect(applications.every(a=>typeof a.component==='function'&&Object.isFrozen(a))).toBe(true);
+    expect(applications.every(a=>typeof a.load==='function'&&Object.isFrozen(a))).toBe(true);
   });
   it('rejects duplicate, invalid or external app declarations',()=>{
     expect(()=>defineApplications([applications[0],applications[0]])).toThrow();

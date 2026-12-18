@@ -29,7 +29,7 @@ export function DesktopWorkspace({applications,config}:{applications:readonly Ap
   const [state,dispatch]=useReducer(windowReducer,undefined,createWindowState);
   const liveState=useRef(state);
   const requestedFocus=useRef<string|null>(null);
-  const guards=useRef(new Map<string,CloseGuard>());
+  const guards=useRef(new Map<string,Map<symbol,CloseGuard>>());
   const desktopRef=useRef<HTMLElement>(null),stageRef=useRef<HTMLElement>(null),dockRef=useRef<HTMLElement>(null);
   const [explorer,setExplorer]=useState(false);
   const [announcement,notify]=useState('');
@@ -50,8 +50,9 @@ export function DesktopWorkspace({applications,config}:{applications:readonly Ap
     stageRef.current?.querySelector<HTMLElement>('[data-app-id="'+id+'"]')?.focus({preventScroll:true});
   },[state]);
   const registerGuard=useCallback((id:string,guard:CloseGuard)=>{
-    guards.current.set(id,guard);
-    return ()=>{if(guards.current.get(id)===guard)guards.current.delete(id);};
+    const token=Symbol(id), group=guards.current.get(id)??new Map<symbol,CloseGuard>();
+    group.set(token,guard);guards.current.set(id,group);
+    return ()=>{group.delete(token);if(group.size===0&&guards.current.get(id)===group)guards.current.delete(id);};
   },[]);
   const open=useCallback((id:string,mode:RouteMode='push')=>{
     const app=definitions.get(id);if(!app)return;
@@ -67,10 +68,13 @@ export function DesktopWorkspace({applications,config}:{applications:readonly Ap
   const close=useCallback((id:string)=>{
     const app=definitions.get(id);
     if(!app||!app.window.closable||!liveState.current.windows.some(w=>w.id===id))return;
-    if(guards.current.get(id)?.()===false){
+    let canClose=true;
+    try {for(const guard of guards.current.get(id)?.values()??[]){if(!guard())canClose=false;}}catch{canClose=false;}
+    if(!canClose){
       send({type:'focus',id},'none',true);
       if(!window.confirm('Discard unsaved changes in '+app.title+'?'))return;
     }
+    guards.current.delete(id);
     send({type:'close',id},'replace',true);notify(app.title+' closed.');
   },[definitions,send]);
   const home=useCallback(()=>send({type:'home'},'push'),[send]);

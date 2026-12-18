@@ -63,7 +63,7 @@ Register each app with an optional `window` object:
 
 ```tsx
 {
-  id:'reports', title:'Reports', component: Reports, glyph:'R',
+  id:'reports', title:'Reports', load: () => import('../apps/reports/Reports'), glyph:'R',
   window: {
     preset:'standard',                  // standard (default) or compact
     initialSize:{width:850,height:520}, // requested pixels, viewport-fit
@@ -79,6 +79,6 @@ Defaults: standard preset, cascaded M03 placement; compact preset is 420×480 at
 
 ## Profiles and integration
 
-`src/projects/default.ts` preserves M03 defaults. `src/projects/studio.ts` is an independent sample profile using different app IDs, brand, theme, dock layout, widget settings and policies, not a new domain application. Run `npm run dev:studio` or build with `npm run build:studio`. Replace or duplicate a project profile for your consuming project. The public shell interface is `src/shell/index.ts`; demo CSS belongs to `src/apps/demo.css`, not the shell. The shell has no dependencies on any example apps.
+`src/projects/default.ts` preserves M03 defaults. `src/projects/studio.ts` is an independent sample profile using different app IDs, brand, theme, dock layout, widget settings and policies, not a new domain application. Run `npm run dev:studio` or build with `npm run build:studio`. Replace or duplicate a project profile for your consuming project. The public shell interface is `src/shell/index.ts`; demo CSS belongs to `src/apps/shared/demo.css` or the respective app folder, not the shell. The shell has no dependencies on any example apps.
 
-Use these options at project integration time. Dynamic hot-swapping of a live app registry/brand with existing windows, user-editable persistence, role authorization, packaging for npm distribution, and remote/untrusted plugin loading are not implemented in M04.
+Use these options at project integration time. Dynamic hot-swapping of a live app registry/brand with existing windows, user-editable persistence, role authorization, packaging for npm distribution, and remote/untrusted plugin loading are not implemented in M05. The additional `src/projects/integration.ts` profile uses the M05 Task Board module and other independently lazy-loaded apps; see [app integration guide](APP-INTEGRATION.md).

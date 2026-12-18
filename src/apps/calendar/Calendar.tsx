@@ -1,8 +1,8 @@
-import './demo.css';
+import '../shared/demo.css';
 import { useState } from 'react';
 
 const initialMonth = () => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); };
-export function Calendar() {
+export default function Calendar() {
   const [month, setMonth] = useState(initialMonth);
   const year = month.getFullYear(), index = month.getMonth(), today = new Date();
   const days = new Date(year, index + 1, 0).getDate();

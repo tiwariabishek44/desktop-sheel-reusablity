@@ -561,7 +561,9 @@ button:focus-visible, a:focus-visible {
 .app-glyph { width:100%;height:100%;display:grid;place-items:center;border-radius:inherit;font-size:24px;font-weight:650;box-shadow:inset 0 1px 2px #ffffff90;color:var(--shell-accent-foreground,#fff);background:linear-gradient(135deg,var(--shell-accent,#68a8b2),var(--shell-accent,#357b95)); }
 .app-explorer-heading .workspace-mark { font-size:26px; background:var(--shell-accent,#14747f); color:var(--shell-accent-foreground,white); }
 .app-explorer-card .app-glyph { width:58px;height:58px; }
-.shell-app-error { padding:24px; margin:0; color:var(--text-primary); }
+.shell-app-loading, .shell-app-error { padding:24px; margin:0; color:var(--text-primary); }
+.shell-app-error p { margin:0 0 14px; }
+.shell-app-error button { padding:9px 15px; border:1px solid var(--shell-window-border,#cdd9de); border-radius:8px; background:var(--shell-titlebar-bg,#eff6f7); color:var(--text-primary); }
 @media(max-width:760px){ .home-actions{top:12px;left:10px}.desktop-widget-collection{top:68px;} }
 @media(max-height:460px){ .desktop-widget-collection { display:none; } }
 .dock-explorer-icon { font-size: 31px; line-height: 1; }
