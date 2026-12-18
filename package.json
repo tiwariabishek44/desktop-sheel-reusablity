@@ -1,9 +1,9 @@
 {
   "name": "desktop-shell-reusability",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Reusable desktop-style frontend, built with Vite, React and TypeScript.",
+  "description": "Configurable, reusable desktop workspace with Vite, React and TypeScript.",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
@@ -13,7 +13,10 @@
     "test": "vitest run",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "dev:studio": "vite --mode studio --host 127.0.0.1",
+    "build:studio": "tsc -b && vite build --mode studio --outDir dist-studio",
+    "preview:studio": "vite preview --outDir dist-studio --port 4174 --host 127.0.0.1"
   },
   "dependencies": {
     "react": "19.3.1",

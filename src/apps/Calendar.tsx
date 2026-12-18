@@ -1,3 +1,4 @@
+import './demo.css';
 import { useState } from 'react';
 
 const initialMonth = () => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); };

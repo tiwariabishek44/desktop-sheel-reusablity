@@ -1,6 +1,6 @@
 # Desktop Shell Reusability
 
-A reusable, backend-independent **Vite + React + TypeScript** desktop workspace. This is the M03 migration of the M02 desktop shell, preserving the visual layout and familiar dock, application explorer, widgets and independent application windows. No Dental SaaS code, backend, login, database, Firebase configuration, or inherited workflows are part of this source tree.
+A configurable, backend-independent **Vite + React + TypeScript** desktop workspace. M04 turns the M03 shell into a project-agnostic UI engine: change product identity, palette, launchers, window policies and desktop widgets without changing core shell components. The default profile preserves M03's familiar desktop, dock, app explorer and independent application windows.
 
 ## Run locally
 
@@ -8,45 +8,85 @@ Node.js 20.19+ (20.x) or 22.12+ is required.
 
 ```sh
 npm ci
-npm run dev          # http://127.0.0.1:5173
-npm run check        # strict TypeScript, ESLint and standalone boundary check
-npm test             # reducer, geometry, registry, component and calendar tests
-npm run build        # production static dist/
-npm run preview      # http://127.0.0.1:4173
+npm run dev            # default desktop: http://127.0.0.1:5173
+npm run dev:studio     # neutral alternate profile (same port; stop the first server)
+npm run check          # strict TypeScript, ESLint, dependency boundary checks
+npm test               # unit and component regression tests
+npm run build          # default production output: dist/
+npm run build:studio   # alternate production output: dist-studio/
+npm run preview        # default build: http://127.0.0.1:4173
+npm run preview:studio # alternate build: http://127.0.0.1:4174
 ```
 
-For real browser testing: `npx playwright install chromium`, then `npm run build && npm run test:browser`. On Linux, install the browser's system dependencies if necessary. An existing compatible binary may be selected with `CHROMIUM_PATH=/path/to/chromium npm run test:browser`.
+For browser regression tests:
 
-## Code structure
-
-```text
-src/
-  main.tsx                  # React entry point
-  shell/
-    DesktopWorkspace.tsx     # reusable shell host + lifecycle / routing
-    types.ts                 # app and window contracts
-    registry.ts              # trusted local registration validation
-    windowReducer.ts         # pure typed state transitions
-    windowGeometry.ts        # pure movement/resize calculations
-    hooks/                   # browser status, fullscreen, pointer lifecycle
-    components/              # StatusBar, DesktopWidgets, Dock, AppExplorer, WindowFrame
-    styles.css               # preserved M02 stylesheet
-  apps/                      # first-party Notes, Calendar, Calculator demos
-    registry.ts              # apps supplied to DesktopWorkspace
-  vendor/                    # retained local BS calendar library + license
-public/assets/               # original local wallpaper and dock assets
-tests/                       # unit/component and Playwright browser checks
-docs/                        # milestone status and hosting/extension instructions
+```sh
+npx playwright install chromium
+npm run build && npm run build:studio
+npm run test:browser
 ```
+
+Linux may require browser system dependencies. An existing compatible binary can be selected with `CHROMIUM_PATH=/path/to/chromium npm run test:browser`.
 
 ## Reuse in another frontend
 
-Add a locally compiled React component and register it in `src/apps/registry.ts`. Each app runs inside a generic window; the shell has no dependency on app-specific data models or services. A minimized or Home-hidden application stays mounted and keeps its state. Closing unmounts it, running React cleanup effects. See [the integration guide](docs/APP-INTEGRATION.md) for the typed app contract and unsaved-work protection.
+Edit `src/projects/default.ts` to supply your project configuration and registered apps. The shell's typed public entry point is `src/shell/index.ts` (import from `./shell`).
 
-These are trusted first-party components, not an untrusted plugin sandbox. Add future project-specific API/authentication adapters to that project's app layer, not the shell.
+```tsx
+import { DesktopWorkspace, defineApplications } from './shell';
+import type { WorkspaceConfig, AppProps } from './shell';
+
+function Reports({isActive}: AppProps) {
+  return <section style={{padding:24}}>Reports {isActive ? '— active' : ''}</section>;
+}
+
+const applications = defineApplications([
+  {id:'reports',title:'Reports',glyph:'R',component:Reports,
+   window:{initialSize:{width:850,height:520},initialPosition:'center'}},
+]);
+
+const config:WorkspaceConfig = {
+  branding:{primary:'Acme',secondary:'Workspace',mark:'A',wallpaper:null},
+  theme:{accent:'#42568A',workspaceBackground:'#E5E9F0'},
+  dock:{pinnedAppIds:['reports'],alignment:'center'},
+  widgets:{nepaliCalendar:false},
+};
+
+export function ProjectWorkspace() {
+  return <DesktopWorkspace applications={applications} config={config}/>;
+}
+```
+
+See [configuration reference](docs/CONFIGURATION.md) for branding, supported design tokens, widget/status visibility, dock ordering, window sizes, positions and control policies. See [the app integration guide](docs/APP-INTEGRATION.md) for the app contract and unsaved-work protection.
+
+## Structure
+
+```text
+src/
+  main.tsx               # select project profile
+  projects/              # default and Studio Desk example; your project settings
+  shell/
+    index.ts             # public interface and shell stylesheet
+    config.ts            # validated workspace options, defaults, theme and dock
+    windowPolicy.ts      # per-app window configuration
+    registry.ts          # trusted local app registration
+    DesktopWorkspace.tsx # generic host and routing
+    windowReducer.ts     # pure window lifecycle
+    windowGeometry.ts    # generic geometry math
+    hooks/               # system status, pointer, fullscreen lifecycle
+    components/          # desktop, dock, status, explorer, widgets, windows
+    styles.css           # reusable shell design and configurable tokens
+  apps/                  # sample Notes/Calendar/Calculator and their own demo CSS
+  vendor/                # local BS calendar library and license
+public/assets/            # local images
+tests/                   # unit/component and real browser regression tests
+docs/                    # configuration, integration and hosting guides
+```
+
+Only trusted local React components are supported, not dynamically downloaded/untrusted plugins. Hidden windows retain their state; closing unmounts and cleans up app effects. Apps own domain data, authentication and API calls; shell code does not import examples or domain modules.
 
 ## Conventional hosting
 
-Build with `npm run build` and upload the **contents** of `dist/` to your static web root (e.g. a Hostinger public_html folder). Relative Vite asset paths support both root and subdirectory hosting; hash navigation needs no SPA rewrite. No Node runtime, Firebase Hosting, secrets, external CDNs, or production backend is required by this standalone shell. See [hosting instructions](docs/HOSTING.md).
+Build the desired profile, then upload the **contents** of its output folder to a static document root (e.g. Hostinger public_html). Relative Vite assets support root/subdirectory hosting, and hash navigation needs no SPA rewrite. No Firebase Hosting, Node server, database or credentials are needed. See [hosting instructions](docs/HOSTING.md).
 
-Repository Actions were disabled by the owner. This branch includes no workflow definitions. Original `main` retains prior history; do not enable workflows or merge into it without review. Existing wallpaper/icon reuse rights should be confirmed before external distribution. The retained BS calendar library includes its original license.
+The owner confirmed repository Actions disablement. This branch contains no workflows. Original main/history is unchanged; do not enable old operational workflows or merge without review. Confirm reuse rights for inherited wallpaper/icons before external distribution. The BS calendar library includes its original license.

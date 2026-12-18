@@ -1,3 +1,4 @@
+import './demo.css';
 import { useLayoutEffect, useState } from 'react';
 import type { AppProps } from '../shell/types';
 

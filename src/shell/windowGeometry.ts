@@ -8,9 +8,9 @@ export function moveRect(rect: Rect, deltaX: number, deltaY: number, bounds: Bou
   return {...rect, left:clamp(rect.left+deltaX,bounds.left,bounds.left+bounds.width-80),
     top:clamp(rect.top+deltaY,bounds.top+bounds.header,bounds.bottomLimit-rect.height)};
 }
-export function resizeRect(rect: Rect, edge: ResizeEdge, dx: number, dy: number, bounds: Bounds): Rect {
-  const minWidth=Math.min(360,Math.max(1,bounds.width-24));
-  const minHeight=Math.min(260,Math.max(120,bounds.bottomLimit-bounds.top-35));
+export function resizeRect(rect: Rect, edge: ResizeEdge, dx: number, dy: number, bounds: Bounds, minimum?:{width:number;height:number}): Rect {
+  const minWidth=Math.min(minimum?.width??360,Math.max(1,bounds.width-24));
+  const minHeight=Math.min(minimum?.height??260,Math.max(120,bounds.bottomLimit-bounds.top-35));
   let left=rect.left, top=rect.top, right=rect.left+rect.width, bottom=rect.top+rect.height;
   if(edge.includes('w'))left=clamp(left+dx,bounds.left,right-minWidth);
   if(edge.includes('e'))right=Math.max(left+minWidth,Math.min(bounds.left+bounds.width,right+dx));

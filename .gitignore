@@ -7,3 +7,5 @@ dist/
 *.tsbuildinfo
 playwright-report/
 test-results/
+
+dist-studio/

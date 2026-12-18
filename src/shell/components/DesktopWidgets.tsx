@@ -1,3 +1,4 @@
+import type { ResolvedWorkspaceConfig } from '../config';
 import { useState } from 'react';
 import { MAX_BS_YEAR, MIN_BS_YEAR, NEPALI_MONTHS } from '../../vendor/nepali-date-utils/index.js';
 import { calendarDays, currentBs, bsMonthData, shiftBsMonth } from '../calendar';
@@ -22,32 +23,34 @@ function CalendarHeading({kind,label,prev,next,prevDisabled,nextDisabled}:{kind:
     </div>
   </div>;
 }
-export function DesktopWidgets({now}:{now:Date}) {
+export function DesktopWidgets({now,widgets}:{now:Date;widgets:ResolvedWorkspaceConfig['widgets']}) {
   const [bs, setBs] = useState<Month>(() => currentBs(now) ?? {year:now.getFullYear()<1913?MIN_BS_YEAR:MAX_BS_YEAR,month:1});
   const [ad, setAd] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
   const todayBs = currentBs(now), bsData=bsMonthData(bs);
   const adLabel = new Intl.DateTimeFormat(undefined,{month:'long',year:'numeric'}).format(ad);
   const adYear=ad.getFullYear(), adMonth=ad.getMonth();
   const adDays=calendarDays(ad.getDay(),new Date(adYear,adMonth+1,0).getDate());
-  return <aside className="desktop-widget-collection" aria-label="Calendar and time widgets">
-    <section className="desktop-widget nepali-calendar-widget" aria-label="Nepali calendar">
+  const count=Object.values(widgets).filter(Boolean).length;
+  if(count===0)return null;
+  return <aside data-widget-count={count} className="desktop-widget-collection" aria-label="Calendar and time widgets">
+    {widgets.nepaliCalendar&&<section className="desktop-widget nepali-calendar-widget" aria-label="Nepali calendar">
       <div className="widget-kicker">NEPALI CALENDAR</div>
       <CalendarHeading kind="bs" label={bsData.label} prev={()=>setBs(s=>shiftBsMonth(s,-1))} next={()=>setBs(s=>shiftBsMonth(s,1))} prevDisabled={bsData.min} nextDisabled={bsData.max}/>
       <CalendarGrid id="nepali-calendar-grid" className="nepali-calendar-grid" label={bsData.label} days={bsData.days}
         today={todayBs&&bs.year===todayBs.year&&bs.month===todayBs.month?todayBs.day:null}
         dayLabel={d=>d+' '+NEPALI_MONTHS[bs.month-1]+' '+bs.year}/>
-    </section>
-    <section className="desktop-widget time-widget" aria-label="Local time">
+    </section>}
+    {widgets.clock&&<section className="desktop-widget time-widget" aria-label="Local time">
       <div className="widget-kicker">LOCAL TIME</div>
       <time className="clock-widget-time" id="local-clock-time" dateTime={now.toISOString()}>{formatTime(now)}</time>
       <time className="time-widget-date" id="local-clock-date" dateTime={now.toISOString()}>{formatDate(now)}</time>
-    </section>
-    <section className="desktop-widget gregorian-calendar-widget" aria-label="Gregorian calendar">
+    </section>}
+    {widgets.gregorianCalendar&&<section className="desktop-widget gregorian-calendar-widget" aria-label="Gregorian calendar">
       <CalendarHeading kind="ad" label={adLabel}
         prev={()=>setAd(d=>new Date(d.getFullYear(),d.getMonth()-1,1))} next={()=>setAd(d=>new Date(d.getFullYear(),d.getMonth()+1,1))}/>
       <CalendarGrid id="gregorian-calendar-grid" className="gregorian-calendar-grid" label={adLabel} days={adDays}
         today={adYear===now.getFullYear()&&adMonth===now.getMonth()?now.getDate():null}
         dayLabel={d=>new Intl.DateTimeFormat(undefined,{dateStyle:'full'}).format(new Date(adYear,adMonth,d))}/>
-    </section>
+    </section>}
   </aside>;
 }

@@ -1,3 +1,4 @@
+import './demo.css';
 import { useReducer } from 'react';
 
 const operators = ['+', '−', '×', '÷'] as const;

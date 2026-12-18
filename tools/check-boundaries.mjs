@@ -13,10 +13,12 @@ async function walk(dir){
 }
 const files=await walk(new URL('src/',root).pathname);
 for(const path of files){
-  if(forbidden.test(await readFile(path,'utf8')))throw new Error('Inherited infrastructure reference: '+path);
+  const content=await readFile(path,'utf8');
+  if(forbidden.test(content))throw new Error('Inherited infrastructure reference: '+path);
+  if(path.includes('/src/shell/')&&(/(?:from\s*|import\s*)['"](?:\.\.\/)+apps\//.test(content)||/\[data-app-id=['"][a-z][a-z0-9-]*['"]\]/.test(content)))throw new Error('Shell must not depend on a demo app: '+path);
 }
 try {
   await access(new URL('.github/workflows/',root));
   throw new Error('No inherited or deployment workflows are allowed in this milestone.');
 }catch(error){if(error.code!=='ENOENT')throw error;}
-console.log('Standalone boundary check passed ('+files.length+' source files; no workflows).');
+console.log('Standalone boundary check passed ('+files.length+' source files; no workflows; no demo imports in shell).');

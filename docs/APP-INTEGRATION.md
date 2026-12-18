@@ -1,15 +1,13 @@
 # Integrating apps
 
-The shell is a generic host; application functionality belongs to the consuming project. Import `DesktopWorkspace` with the preserved CSS and supply an array of `AppDefinition` objects.
+The shell is a generic host; application functionality belongs to the consuming project. Import `DesktopWorkspace` from the public shell entry (which includes shell CSS) and supply an array of `AppDefinition` objects.
 
 ```tsx
-import { DesktopWorkspace } from './shell/DesktopWorkspace';
-import { defineApplications } from './shell/registry';
-import type { AppProps } from './shell/types';
-import './shell/styles.css';
+import { DesktopWorkspace, defineApplications } from './shell';
+import type { AppProps } from './shell';
 
 function Example({ isVisible }: AppProps) {
-  return <section className="demo-app"><h2>Example</h2>
+  return <section style={{padding:24}}><h2>Example</h2>
     <p>{isVisible ? 'Visible' : 'Hidden'}</p>
   </section>;
 }
@@ -25,7 +23,8 @@ export function ProjectWorkspace() {
 
 - **id:** unique lowercase slug; this is the hash-route and single-instance window ID.
 - **title:** readable app title shown in its window, dock and explorer.
-- **glyph/icon:** text glyph or local `assets/dock/<slug>.webp` in the public directory.
+- **glyph/icon:** text glyph or trusted local image under `public/assets/` (path relative to public).
+- **window:** optional preset, starting geometry and behavior; see [configuration reference](CONFIGURATION.md).
 - **component:** trusted locally compiled React component accepting `AppProps`.
 
 App components receive `appId`, `isActive`, `isVisible` and `registerCloseGuard`. They can pause costly effects when hidden without losing state. React effect cleanup runs on unmount/close.
@@ -34,7 +33,7 @@ App components receive `appId`, `isActive`, `isVisible` and `registerCloseGuard`
 
 ```tsx
 import { useLayoutEffect } from 'react';
-import type { AppProps } from './shell/types';
+import type { AppProps } from './shell';
 
 function Editor({ registerCloseGuard }: AppProps) {
   // Replace this with a real dirty-state flag.
@@ -55,4 +54,4 @@ Return false to request confirmation before closing. Registration is scoped to o
 - Apps handle data, permissions, forms and service calls in their consuming project.
 - The registry does not download arbitrary scripts, iframes or remote executable packages.
 - React components are trusted peers in the same page, not security-isolated processes.
-- Branding, theme presets, selective dock pins, plugin distribution and advanced window policies are separate future work, not M03 requirements.
+- Branding, theme, dock pins and window policies are implemented in M04 through project configuration. Dynamic remote plugin distribution, versioned package delivery and business-domain integration are future work.

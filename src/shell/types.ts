@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { WindowOptions, WindowPolicy } from './windowPolicy';
 
 export type CloseGuard = () => boolean;
 export type RegisterCloseGuard = (guard: CloseGuard) => () => void;
@@ -17,7 +18,9 @@ export interface AppDefinition {
   /** Local path, relative to the Vite public directory. */
   readonly icon?: string;
   readonly glyph?: string;
+  readonly window?: WindowOptions;
 }
+export interface ResolvedAppDefinition extends AppDefinition { readonly window: WindowPolicy }
 export interface WindowInstance {
   readonly id: string;
   readonly hidden: boolean;

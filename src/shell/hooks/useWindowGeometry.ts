@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from 'react';
+import type { WindowPolicy } from '../windowPolicy';
 import { clamp, moveRect, relativeRect, resizeRect } from '../windowGeometry';
 import type { Bounds, Rect, ResizeEdge } from '../windowGeometry';
 
@@ -11,11 +12,11 @@ type Gesture = {
 const initialLayout: Layout = {rect:null,maximized:false,fullscreenResized:false};
 
 export function useWindowGeometry(section: RefObject<HTMLElement|null>, stage: RefObject<HTMLElement|null>,
-  dock: RefObject<HTMLElement|null>, desktop: RefObject<HTMLElement|null>, fullscreen: boolean) {
-  const [layout,setLayout] = useState<Layout>(initialLayout);
+  dock: RefObject<HTMLElement|null>, desktop: RefObject<HTMLElement|null>, fullscreen: boolean, policy:WindowPolicy) {
+  const [layout,setLayout] = useState<Layout>(()=>({...initialLayout,maximized:policy.startMaximized}));
   const [gestureMode,setGestureMode] = useState<'drag'|'resize'|null>(null);
   const gesture = useRef<Gesture|null>(null);
-  const fullscreenSnapshot = useRef<Layout|null>(fullscreen ? initialLayout : null);
+  const fullscreenSnapshot = useRef<Layout|null>(fullscreen ? {...initialLayout,maximized:policy.startMaximized} : null);
   const latest = useRef(layout);
   useLayoutEffect(()=>{latest.current=layout;},[layout]);
   function releaseCapture(active: Gesture | null) {
@@ -43,7 +44,7 @@ export function useWindowGeometry(section: RefObject<HTMLElement|null>, stage: R
       bottomLimit:dockTop===undefined?box.bottom:Math.min(box.bottom,dockTop-12)};
   }
   function start(e:ReactPointerEvent<HTMLElement>,kind:'drag'|'resize',edge?:ResizeEdge) {
-    if(e.button!==0||gesture.current||!section.current) return;
+    if(e.button!==0||gesture.current||!section.current||(kind==='resize'&&!policy.resizable)||(kind==='drag'&&!policy.draggable)) return;
     if(kind==='drag'&&(e.target as Element).closest('button, .window-resize-handle'))return;
     const bounds=measureBounds();if(!bounds)return;
     e.preventDefault();
@@ -78,7 +79,7 @@ export function useWindowGeometry(section: RefObject<HTMLElement|null>, stage: R
       setGestureMode('drag');return;
     }
     g.started=true;
-    const rect=g.kind==='resize'&&g.edge ? resizeRect(g.initial,g.edge,dx,dy,g.bounds) : moveRect(g.initial,dx,dy,g.bounds);
+    const rect=g.kind==='resize'&&g.edge ? resizeRect(g.initial,g.edge,dx,dy,g.bounds,policy.initialSize?{width:Math.min(360,policy.initialSize.width),height:Math.min(260,policy.initialSize.height)}:undefined) : moveRect(g.initial,dx,dy,g.bounds);
     setLayout({rect:relativeRect(rect,g.bounds),maximized:false,fullscreenResized:fullscreen});
     setGestureMode(g.kind);
   }
@@ -91,7 +92,7 @@ export function useWindowGeometry(section: RefObject<HTMLElement|null>, stage: R
   } : {};
   return {
     style, maximized:layout.maximized, fullscreenResized:layout.fullscreenResized, gestureMode,
-    toggleMaximize:()=>setLayout(l=>({...l,maximized:!l.maximized,fullscreenResized:fullscreen?true:l.fullscreenResized})),
+    toggleMaximize:()=>policy.maximizable&&setLayout(l=>({...l,maximized:!l.maximized,fullscreenResized:fullscreen?true:l.fullscreenResized})),
     dragHandlers:{onPointerDown:(e:ReactPointerEvent<HTMLElement>)=>start(e,'drag'),onPointerMove:move,onPointerUp:finish,onPointerCancel:finish,onLostPointerCapture:finish},
     resizeHandlers:(edge:ResizeEdge)=>({onPointerDown:(e:ReactPointerEvent<HTMLElement>)=>start(e,'resize',edge),onPointerMove:move,onPointerUp:finish,onPointerCancel:finish,onLostPointerCapture:finish}),
   };

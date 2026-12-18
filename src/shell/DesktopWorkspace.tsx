@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { AppDefinition, CloseGuard, WindowAction } from './types';
+import { dockApplications, resolveWorkspaceConfig, themeStyle } from './config';
+import type { WorkspaceConfig } from './config';
 import { assetUrl } from './assets';
 import { defineApplications } from './registry';
 import { createWindowState,windowReducer } from './windowReducer';
@@ -18,8 +20,11 @@ function updateHash(id:string|null,mode:RouteMode) {
   if(location.hash!==hash)history[mode==='replace'?'replaceState':'pushState']({appId:id},'',hash);
 }
 /** Backend-independent desktop host. Supply trusted app definitions to reuse it. */
-export function DesktopWorkspace({applications}:{applications:readonly AppDefinition[]}) {
+export function DesktopWorkspace({applications,config}:{applications:readonly AppDefinition[];config?:WorkspaceConfig}) {
   const apps=useMemo(()=>defineApplications(applications),[applications]);
+  const settings=useMemo(()=>resolveWorkspaceConfig(config,apps),[config,apps]);
+  const appearance=useMemo(()=>themeStyle(settings.theme),[settings.theme]);
+  useEffect(()=>{const previous=document.title;document.title=settings.branding.title;return ()=>{document.title=previous;};},[settings.branding.title]);
   const definitions=useMemo(()=>new Map(apps.map(app=>[app.id,app])),[apps]);
   const [state,dispatch]=useReducer(windowReducer,undefined,createWindowState);
   const liveState=useRef(state);
@@ -56,11 +61,12 @@ export function DesktopWorkspace({applications}:{applications:readonly AppDefini
     if(liveState.current.activeId!==id)send({type:'focus',id});
   },[send]);
   const minimize=useCallback((id:string)=>{
+    if(!definitions.get(id)?.window.minimizable)return;
     send({type:'minimize',id},'replace',true);notify((definitions.get(id)?.title??id)+' minimized.');
   },[definitions,send]);
   const close=useCallback((id:string)=>{
     const app=definitions.get(id);
-    if(!app||!liveState.current.windows.some(w=>w.id===id))return;
+    if(!app||!app.window.closable||!liveState.current.windows.some(w=>w.id===id))return;
     if(guards.current.get(id)?.()===false){
       send({type:'focus',id},'none',true);
       if(!window.confirm('Discard unsaved changes in '+app.title+'?'))return;
@@ -90,14 +96,14 @@ export function DesktopWorkspace({applications}:{applications:readonly AppDefini
     window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
   },[close,explorer]);
   return <>
-    <main className="desktop" aria-label="Desktop workspace" ref={desktopRef}>
-      <img className="wallpaper" src={assetUrl('assets/wallpaper.jpg')} alt="" aria-hidden="true"/>
-      <div className="wallpaper-shade" aria-hidden="true"/>
-      <StatusBar now={now} onHome={home}/>
+    <main className="desktop" aria-label="Desktop workspace" ref={desktopRef} style={appearance}>
+      {settings.branding.wallpaper&&<><img className="wallpaper" src={assetUrl(settings.branding.wallpaper)} alt="" aria-hidden="true"/>
+      <div className="wallpaper-shade" aria-hidden="true"/></>}
+      <StatusBar now={now} onHome={home} branding={settings.branding} status={settings.status}/>
       <section className="home-view" id="home-view" aria-label="Workspace home">
-        <div className="home-actions"><button className="fullscreen-toggle home-fullscreen-toggle" id="fullscreen-toggle" type="button" aria-label={fullscreen?'Exit full screen':'Full screen'}
-          aria-pressed={fullscreen} disabled={!supported} onClick={()=>void toggle()}><span className="fullscreen-symbol" aria-hidden="true">⛶</span><span className="fullscreen-toggle-label">{fullscreen?'Exit full screen':'Full screen'}</span></button></div>
-        <DesktopWidgets now={now}/><p className="sr-only" id="home-note" aria-live="polite">Standalone workspace</p>
+        {settings.showFullscreenControl&&<div className="home-actions"><button className="fullscreen-toggle home-fullscreen-toggle" id="fullscreen-toggle" type="button" aria-label={fullscreen?'Exit full screen':'Full screen'}
+          aria-pressed={fullscreen} disabled={!supported} onClick={()=>void toggle()}><span className="fullscreen-symbol" aria-hidden="true">⛶</span><span className="fullscreen-toggle-label">{fullscreen?'Exit full screen':'Full screen'}</span></button></div>}
+        <DesktopWidgets now={now} widgets={settings.widgets}/><p className="sr-only" id="home-note" aria-live="polite">Standalone workspace</p>
       </section>
       <section className="window-stage" id="window-stage" aria-label="Open applications" ref={stageRef}>
         {state.windows.map(model=>{
@@ -106,9 +112,9 @@ export function DesktopWorkspace({applications}:{applications:readonly AppDefini
             stageRef={stageRef} dockRef={dockRef} desktopRef={desktopRef} onFocus={focus} onMinimize={minimize} onClose={close} registerGuard={registerGuard}/>;
         })}
       </section>
-      <Dock apps={apps} state={state} dockRef={dockRef} onOpen={open} onExplore={()=>setExplorer(true)}/>
+      <Dock apps={dockApplications(apps,settings.dock.pinnedAppIds,state)} options={settings.dock} state={state} dockRef={dockRef} onOpen={open} onExplore={()=>setExplorer(true)}/>
       <p className="sr-only" id="workspace-announcement" aria-live="polite">{announcement}</p>
     </main>
-    <AppExplorer apps={apps} open={explorer} onClose={()=>setExplorer(false)} onOpen={open}/>
+    <AppExplorer apps={apps} branding={settings.branding} style={appearance} open={explorer} onClose={()=>setExplorer(false)} onOpen={open}/>
   </>;
 }
