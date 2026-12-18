@@ -19,9 +19,9 @@ async function files(root,dir=root) {
 }
 for(const [dir,expected,excluded] of profiles){
   const root=resolve(dir), paths=await files(root);
-  if(!paths.includes('index.html'))throw new Error(dir+': missing index.html');
+  if(!paths.includes('index.html')||!paths.includes('THIRD-PARTY-NOTICES.txt'))throw new Error(dir+': missing index or runtime notices');
   for(const path of paths){
-    if(!/\.(html|js|css|jpg|jpeg|png|webp|svg|avif|woff2?)$/i.test(path))throw new Error(dir+': unexpected file '+path);
+    if(path!=='THIRD-PARTY-NOTICES.txt'&&!/\.(html|js|css|jpg|jpeg|png|webp|svg|avif|woff2?)$/i.test(path))throw new Error(dir+': unexpected file '+path);
     if(path.split('/').some(segment=>segment.startsWith('.')))throw new Error(dir+': hidden file '+path);
   }
   const html=await readFile(join(root,'index.html'),'utf8');

@@ -28,7 +28,7 @@ export function DesktopWorkspace({applications,config}:{applications:readonly Ap
   const definitions=useMemo(()=>new Map(apps.map(app=>[app.id,app])),[apps]);
   const [state,dispatch]=useReducer(windowReducer,undefined,createWindowState);
   const liveState=useRef(state);
-  const requestedFocus=useRef<string|null>(null);
+  const requestedFocus=useRef<{windowId:string|null;launcherId:string|null}|null>(null);
   const guards=useRef(new Map<string,Map<symbol,CloseGuard>>());
   const desktopRef=useRef<HTMLElement>(null),stageRef=useRef<HTMLElement>(null),dockRef=useRef<HTMLElement>(null);
   const [explorer,setExplorer]=useState(false);
@@ -38,16 +38,19 @@ export function DesktopWorkspace({applications,config}:{applications:readonly Ap
   const send=useCallback((action:WindowAction,mode:RouteMode='none',focus=false)=>{
     const next=windowReducer(liveState.current,action);
     liveState.current=next;
-    if(focus)requestedFocus.current=next.activeId;
+    if(focus)requestedFocus.current={windowId:next.activeId,launcherId:action.type==='home'?null:action.id};
     dispatch(action);
     updateHash(next.activeId,mode);
   },[]);
   useLayoutEffect(()=>{
     liveState.current=state;
     if(!requestedFocus.current)return;
-    const id=requestedFocus.current;
+    const {windowId,launcherId}=requestedFocus.current;
     requestedFocus.current=null;
-    stageRef.current?.querySelector<HTMLElement>('[data-app-id="'+id+'"]')?.focus({preventScroll:true});
+    const target=windowId
+      ? stageRef.current?.querySelector<HTMLElement>('[data-app-id="'+windowId+'"]')
+      : (launcherId?dockRef.current?.querySelector<HTMLElement>('[data-app-id="'+launcherId+'"]'):null)??dockRef.current?.querySelector<HTMLElement>('.dock-explorer-icon');
+    target?.focus({preventScroll:true});
   },[state]);
   const registerGuard=useCallback((id:string,guard:CloseGuard)=>{
     const token=Symbol(id), group=guards.current.get(id)??new Map<symbol,CloseGuard>();
@@ -59,7 +62,7 @@ export function DesktopWorkspace({applications,config}:{applications:readonly Ap
     send({type:'open',id},mode,true);notify(app.title+' opened.');
   },[definitions,send]);
   const focus=useCallback((id:string)=>{
-    if(liveState.current.activeId!==id)send({type:'focus',id});
+    if(liveState.current.activeId!==id)send({type:'focus',id},'replace');
   },[send]);
   const minimize=useCallback((id:string)=>{
     if(!definitions.get(id)?.window.minimizable)return;

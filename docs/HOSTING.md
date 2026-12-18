@@ -4,7 +4,7 @@ The shell builds to HTML, JavaScript, CSS and local assets. No running Node proc
 
 ## Build and verify
 
-Use Node 20.19+ (20.x) or 22.12+ during the build. Choose one profile:
+Use Node 20.19+ (20.x), 22.12+ (22.x), or 24+ during the build. Choose one profile:
 
 | Profile | Build | Output | Local Vite preview |
 |---|---|---|---|
@@ -21,7 +21,7 @@ npm run verify:build
 npm run serve:static
 ```
 
-The output verifier checks all three shipped sample builds for relative entry links, required lazy chunks, absence of unrelated example chunks, allowed static file types and SHA-256 content fingerprints. Update the expected app chunk names in tools/verify-build.mjs if you replace the sample manifests. The fingerprint is a comparison aid, not a security signature or complete secret scan.
+The output verifier checks all three shipped sample builds for relative entry links, required lazy chunks, absence of unrelated example chunks, allowed static file types, required runtime notices and SHA-256 content fingerprints. Update the expected app chunk names in tools/verify-build.mjs if you replace the sample manifests. The fingerprint is a comparison aid, not a security signature or complete secret scan.
 
 The local static verification server listens on 127.0.0.1:4176 (override with STATIC_PORT). It deliberately serves only build folders at /, /workspace/, /workspace/studio/ and /workspace/integration/. It sends correct MIME types, local-only CSP and cache headers, returns 404 for missing assets, and does not rewrite unknown paths to HTML. It is a test fixture, not a production server. Built files do not depend on it.
 
@@ -29,7 +29,7 @@ The local static verification server listens on 127.0.0.1:4176 (override with ST
 
 1. Build the chosen profile locally or on a trusted build machine.
 2. In the hosting control panel/file manager, locate the website document root (often public_html). Back up any existing site. For a new project, use an empty target directory to avoid overwriting another website.
-3. Upload the **contents** of the chosen build folder, preserving the complete assets/ hierarchy. Do not upload node_modules, the source tree, .env files, private credentials, or the original repository.
+3. Upload the **contents** of the chosen build folder, preserving the complete assets/ hierarchy and THIRD-PARTY-NOTICES.txt. Do not upload node_modules, the source tree, .env files, private credentials, or the original repository.
 4. Serve index.html at the containing directory. Use HTTPS and configure the caching/security rules below if the provider allows custom headers.
 5. Test the root or subdirectory URL, open an app, refresh the app hash URL, and test another app. Check that every JS/CSS/image request succeeds and returns the correct MIME type. Verify the developer console has no CSP errors.
 

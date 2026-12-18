@@ -33,6 +33,8 @@ test('static files have correct caching/MIME; missing assets do not return index
   const js=await request.get(server+'/workspace/'+asset);
   expect(js.status()).toBe(200);expect(js.headers()['content-type']).toContain('text/javascript');
   expect(js.headers()['cache-control']).toContain('immutable');expect(js.headers()['x-content-type-options']).toBe('nosniff');
+  const notices=await request.get(server+'/workspace/THIRD-PARTY-NOTICES.txt');
+  expect(notices.status()).toBe(200);expect(await notices.text()).toContain('Nepali Date Utils');
   const wallpaper=await request.get(server+'/workspace/assets/wallpaper.jpg');
   expect(wallpaper.headers()['content-type']).toBe('image/jpeg');expect(wallpaper.headers()['cache-control']).toBe('no-cache');
   for(const path of ['/workspace/assets/missing.js','/workspace/missing-route','/workspace/package.json','/workspace/.env','/workspace/assets/']){

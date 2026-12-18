@@ -21,7 +21,7 @@ export function WindowFrame({app,model,active,fullscreen,stageRef,dockRef,deskto
   const style={...initialWindowStyle(app.window),...geometry.style,zIndex:model.layer,'--window-shift':(placement==='cascade'?model.shift:0)+'px'} as CSSProperties;
   return <section ref={ref} className={'app-window'+(geometry.maximized?' is-maximized':'')+(geometry.fullscreenResized?' is-fullscreen-resized':'')+(geometry.gestureMode==='drag'?' is-dragging':'')+(geometry.gestureMode==='resize'?' is-resizing':'')}
     data-app-id={app.id} data-window-preset={app.window.preset} data-window-placement={placement} data-window-custom-size={app.window.initialSize?true:undefined} data-window-draggable={app.window.draggable} role="dialog" aria-modal="false" aria-label={app.title+' window'} tabIndex={-1} hidden={model.hidden} style={style}
-    onPointerDown={()=>{if(!active)onFocus(app.id);}}>
+    onPointerDown={()=>{if(!active)onFocus(app.id);}} onFocus={()=>{if(!active)onFocus(app.id);}}>
     <header className="window-titlebar" {...geometry.dragHandlers}>
       <div className="window-titlebar-leading"><div className="window-controls">
         <button className="window-control maximize-control" type="button" aria-label={(geometry.maximized?'Restore ':'Maximize ')+app.title}

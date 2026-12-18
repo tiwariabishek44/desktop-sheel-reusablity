@@ -1,10 +1,10 @@
-# Desktop Shell Reusability
+# Desktop Shell Reusability — v1.0.0
 
-A configurable, backend-independent **Vite + React + TypeScript** desktop workspace. M06 makes conventional static hosting verifiable; M05 introduces a standard app module contract, lazy-loaded views, app-local navigation/state and lifecycle helpers on top of the M04 configurable shell. Change product identity, palette, launchers, window policies and desktop widgets without editing core shell components. The default profile preserves M03's familiar desktop, dock, app explorer and independent application windows.
+A configurable, backend-independent **Vite + React + TypeScript** desktop workspace. M07 delivers the verified reusable frontend foundation, M06 makes conventional static hosting verifiable, and M05 introduces a standard app module contract, lazy-loaded views, app-local navigation/state and lifecycle helpers on top of the M04 configurable shell. Change product identity, palette, launchers, window policies and desktop widgets without editing core shell components. The default profile preserves M03's familiar desktop, dock, app explorer and independent application windows.
 
 ## Run locally
 
-Node.js 20.19+ (20.x) or 22.12+ is required.
+Node.js 20.19+ (20.x), 22.12+ (22.x), or 24+ is required for the verified toolchain. Node 24 was used in final validation.
 
 ```sh
 npm ci
@@ -35,6 +35,8 @@ npm run test:browser
 Linux may require browser system dependencies. An existing compatible binary can be selected with `CHROMIUM_PATH=/path/to/chromium npm run test:browser`.
 
 ## Reuse in another frontend
+
+Start from the clean M07 branch source tree, not the inherited public main/history. For a new business product, copy the clean source into a separate repository without the original .git directory. Read the [architecture guide](docs/ARCHITECTURE.md) and [final handover](docs/M07-handover.md).
 
 Edit `src/projects/default.ts` to supply your project configuration and registered apps. The shell's typed public entry point is `src/shell/index.ts` (import from `./shell`).
 
@@ -95,4 +97,4 @@ Only trusted local React components are supported, not dynamically downloaded/un
 
 Build the desired profile, then upload the **contents** of its output folder to a static document root (e.g. Hostinger public_html). Relative Vite assets support root/subdirectory hosting, and hash navigation needs no SPA rewrite. Each build bundles only the selected profile’s reachable app modules. No Firebase Hosting, Node server, database or credentials are needed. See [hosting instructions](docs/HOSTING.md).
 
-The owner confirmed repository Actions disablement. This branch contains no workflows. Original main/history is unchanged; do not enable old operational workflows or merge without review. Confirm reuse rights for inherited wallpaper/icons before external distribution. The BS calendar library includes its original license.
+Each build includes THIRD-PARTY-NOTICES.txt; keep it with the deployed files. See the [asset and license review](docs/ASSETS.md). The owner confirmed repository Actions disablement. This branch contains no workflows. Original main/history is unchanged; do not enable old operational workflows or merge without review. Confirm reuse rights for inherited wallpaper/icons before external distribution. The BS calendar library includes its original license.
