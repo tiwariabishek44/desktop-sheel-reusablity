@@ -26,3 +26,5 @@ export const studioProject = {
     status:{battery:false},
   } satisfies WorkspaceConfig,
 };
+
+export default studioProject;

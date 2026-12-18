@@ -1,6 +1,6 @@
 # Desktop Shell Reusability
 
-A configurable, backend-independent **Vite + React + TypeScript** desktop workspace. M05 introduces a standard app module contract, lazy-loaded views, app-local navigation/state and lifecycle helpers on top of the M04 configurable shell. Change product identity, palette, launchers, window policies and desktop widgets without editing core shell components. The default profile preserves M03's familiar desktop, dock, app explorer and independent application windows.
+A configurable, backend-independent **Vite + React + TypeScript** desktop workspace. M06 makes conventional static hosting verifiable; M05 introduces a standard app module contract, lazy-loaded views, app-local navigation/state and lifecycle helpers on top of the M04 configurable shell. Change product identity, palette, launchers, window policies and desktop widgets without editing core shell components. The default profile preserves M03's familiar desktop, dock, app explorer and independent application windows.
 
 ## Run locally
 
@@ -19,13 +19,16 @@ npm run build:integration # reference output: dist-integration/
 npm run preview        # default build: http://127.0.0.1:4173
 npm run preview:studio # alternate build: http://127.0.0.1:4174
 npm run preview:integration # reference build: http://127.0.0.1:4175
+npm run build:all      # build all three profiles
+npm run verify:build   # verify sample output files and fingerprints
+npm run serve:static   # local static verification: http://127.0.0.1:4176
 ```
 
 For browser regression tests:
 
 ```sh
 npx playwright install chromium
-npm run build && npm run build:studio && npm run build:integration
+npm run build:all && npm run verify:build
 npm run test:browser
 ```
 
@@ -66,7 +69,7 @@ See [configuration reference](docs/CONFIGURATION.md) for branding, supported des
 
 ```text
 src/
-  main.tsx               # select project profile
+  main.tsx               # mount selected project; Vite resolves profile
   projects/              # default, Studio Desk and integration examples; your project settings
   shell/
     index.ts             # public interface and shell stylesheet
@@ -90,6 +93,6 @@ Only trusted local React components are supported, not dynamically downloaded/un
 
 ## Conventional hosting
 
-Build the desired profile, then upload the **contents** of its output folder to a static document root (e.g. Hostinger public_html). Relative Vite assets support root/subdirectory hosting, and hash navigation needs no SPA rewrite. No Firebase Hosting, Node server, database or credentials are needed. See [hosting instructions](docs/HOSTING.md).
+Build the desired profile, then upload the **contents** of its output folder to a static document root (e.g. Hostinger public_html). Relative Vite assets support root/subdirectory hosting, and hash navigation needs no SPA rewrite. Each build bundles only the selected profile’s reachable app modules. No Firebase Hosting, Node server, database or credentials are needed. See [hosting instructions](docs/HOSTING.md).
 
 The owner confirmed repository Actions disablement. This branch contains no workflows. Original main/history is unchanged; do not enable old operational workflows or merge without review. Confirm reuse rights for inherited wallpaper/icons before external distribution. The BS calendar library includes its original license.

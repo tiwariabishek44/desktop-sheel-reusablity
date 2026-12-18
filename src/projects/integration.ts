@@ -12,3 +12,5 @@ export const integrationProject={
     dock:{pinnedAppIds:['task-board','notes']},
   } satisfies WorkspaceConfig,
 };
+
+export default integrationProject;

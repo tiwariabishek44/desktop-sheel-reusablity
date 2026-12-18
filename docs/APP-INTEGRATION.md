@@ -71,7 +71,7 @@ export const project = {
 };
 ```
 
-Use the project profile's applications/config with `DesktopWorkspace`. An unpinned app is still discoverable in the explorer; it joins the dock while running. No new shell component, router entry or window-manager change is needed. See `src/projects/integration.ts` for a real example.
+Use the project profile's applications/config with `DesktopWorkspace`. In this repository Vite maps the build mode to a single default-exported profile via `@workspace-project`; change that mapping in vite.config.ts when adding a new named build profile. An unpinned app is still discoverable in the explorer; it joins the dock while running. No new shell component, router entry or window-manager change is needed. See `src/projects/integration.ts` for a real example.
 
 ## Lifecycle and local navigation
 
@@ -101,7 +101,7 @@ Run `npm run dev:integration`. Task Board is a copyable, domain-neutral example 
 npm ci
 npm run check
 npm test
-npm run build && npm run build:studio && npm run build:integration
+npm run build:all && npm run verify:build
 npm run test:browser
 ```
 

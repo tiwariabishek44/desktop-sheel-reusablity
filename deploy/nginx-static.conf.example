@@ -1,0 +1,37 @@
+# Example only. Adapt server name, path and TLS; run nginx -t before reload.
+# Place map and server in the http context (not nested in another server).
+map $uri $desktop_cache {
+    default "no-cache";
+    "~^/(?:workspace/)?assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$" "public, max-age=31536000, immutable";
+}
+
+server {
+    listen 80;
+    server_name desktop.example.com;
+    # Deploy the CONTENTS of dist/ here, not a nested dist directory.
+    root /srv/www/desktop-shell/current;
+    index index.html;
+    autoindex off;
+
+    # Use the server's standard MIME map (usually included in http context).
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
+    add_header Cache-Control $desktop_cache;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ /\. {
+        deny all;
+    }
+}
+# For subdirectory hosting, place dist contents in <document-root>/workspace/.
+# Ensure /workspace redirects to /workspace/ and the directory's index is served.
+# Hash navigation (/#app/notes, /workspace/#app/notes) needs no SPA rewrite.
+# Configure HTTPS with the host's certificate management before public use.
+# This standalone CSP denies API connections; adapt deliberately in consuming projects.
